@@ -1,0 +1,2704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BrainBloom</title>
+<style>
+:root{
+--primary:#7655e9;
+--bg:#f7f5ff;
+--card:white;
+--text:#252342;
+--muted:#777;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+font-family:Arial,sans-serif;
+background:var(--bg);
+color:var(--text);
+transition:.3s;
+font-size:16px;
+}
+header{
+background:var(--card);
+padding:18px 5%;
+display:flex;
+align-items:center;
+justify-content:space-between;
+position:sticky;
+top:0;
+z-index:10;
+box-shadow:0 3px 15px #0001;
+}
+.logo{font-size:24px;font-weight:bold;color:var(--primary)}
+nav{display:flex;gap:15px;align-items:center}
+nav a{color:var(--text);text-decoration:none;font-size:14px}
+nav a:hover{color:var(--primary)}
+button{
+border:0;
+border-radius:11px;
+padding:12px 17px;
+background:var(--primary);
+color:white;
+font-weight:bold;
+cursor:pointer;
+}
+button:hover:not(:disabled){filter:brightness(.92)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.secondary-btn{background:#eeeaff;color:#292442}
+button.ghost-btn{background:#888;color:white}
+button.warn-btn{background:#e84d65;color:white}
+.settings-btn{font-size:19px}
+.hero{
+padding:80px 8%;
+background:linear-gradient(120deg,#e9e1ff,#ffeaf3);
+display:flex;
+align-items:center;
+justify-content:space-between;
+gap:30px;
+}
+.hero h1{font-size:55px;margin-bottom:20px}
+.hero p{color:#666;line-height:1.7;margin-bottom:20px}
+.art{font-size:110px}
+section{padding:65px 8%}
+.heading{text-align:center;margin-bottom:35px}
+.heading h2{font-size:32px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
+.card,.quiz,.course-view,.game-hub-box{
+background:var(--card);
+color:var(--text);
+padding:25px;
+border-radius:18px;
+box-shadow:0 5px 20px #0001;
+}
+.card .emoji{font-size:40px;margin-bottom:15px}
+.card h3{margin-bottom:10px}
+.card p{color:var(--muted);line-height:1.6;margin-bottom:15px}
+.card button{width:100%}
+.course-view{
+max-width:760px;
+margin:30px auto 0;
+display:none;
+}
+.course-view.open{display:block}
+.course-view-header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:15px;
+margin-bottom:15px;
+}
+.course-view-title{display:flex;align-items:center;gap:12px}
+.course-view-title span{font-size:36px}
+.course-view p{color:var(--muted);line-height:1.7;margin-bottom:15px}
+.course-tabs{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px}
+.lesson-tab{background:#eeeaff;color:#292442}
+.lesson-tab.active{background:var(--primary);color:white}
+.lesson-tab.done{outline:2px solid #26a879}
+.lesson-box{
+background:var(--bg);
+padding:22px;
+border-radius:14px;
+margin-bottom:20px;
+}
+.lesson-box h4{margin-bottom:14px;font-size:20px}
+.lesson-content p{color:var(--text);line-height:1.75;margin-bottom:14px}
+.lesson-quiz{
+margin-top:20px;
+padding-top:18px;
+border-top:2px solid #0001;
+}
+.lesson-quiz h5{font-size:16px;margin-bottom:12px}
+.lesson-quiz-answers{display:grid;gap:10px;margin-bottom:12px}
+.lesson-quiz-feedback{font-weight:bold;min-height:22px;margin-bottom:12px}
+#nextLessonBtn{display:none}
+.close-course-btn{background:#eee;color:#333}
+.quiz{max-width:700px;margin:auto}
+.answers{display:grid;gap:12px;margin:20px 0}
+.answer{background:#eeeaff;color:#292442;text-align:left}
+.correct{background:#baf0ce!important;color:#183a24!important}
+.wrong{background:#ffcdd8!important;color:#541524!important}
+#next{display:none}
+#feedback{margin:15px 0}
+.resources{background:#eeeaff}
+.daily{
+background:var(--primary);
+color:white;
+text-align:center;
+padding:40px;
+border-radius:20px;
+}
+.daily p{margin:20px}
+.daily button{background:white;color:var(--primary)}
+
+/* GAME HUB (UNLOCKED BY SECRET CODE) */
+#gameHub{display:none;background:#eeeaff}
+#gameHub.unlocked{display:block}
+.game-hub-box{
+max-width:940px;
+margin:auto;
+text-align:center;
+padding:35px 25px;
+}
+.game-hub-header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+flex-wrap:wrap;
+gap:12px;
+margin-bottom:22px;
+text-align:left;
+}
+.game-switcher{display:flex;gap:10px;flex-wrap:wrap}
+.game-tab.active{background:var(--primary);color:white}
+.game-stage{display:none;text-align:left}
+.game-stage.active{display:block}
+.game-hud{
+display:flex;
+flex-wrap:wrap;
+justify-content:space-between;
+align-items:center;
+gap:10px;
+background:var(--bg);
+padding:14px 18px;
+border-radius:14px;
+margin-bottom:14px;
+font-size:14px;
+font-weight:bold;
+}
+.td-toolbar{
+display:flex;
+flex-wrap:wrap;
+gap:10px;
+margin-bottom:14px;
+align-items:center;
+}
+.tower-btn{
+display:flex;
+align-items:center;
+gap:8px;
+padding:10px 14px;
+font-size:13px;
+background:#eeeaff;
+color:#292442;
+border:2px solid transparent;
+}
+.tower-btn.selected{
+border-color:var(--primary);
+background:var(--primary);
+color:white;
+}
+.tower-btn.sell-mode.selected{
+border-color:#e84d65;
+background:#e84d65;
+color:white;
+}
+.game-canvas{
+width:100%;
+max-width:880px;
+display:block;
+margin:0 auto;
+border-radius:14px;
+background:#16142b;
+border:2px solid #0002;
+touch-action:none;
+}
+.game-help{
+margin-top:12px;
+font-size:13px;
+color:var(--muted);
+line-height:1.6;
+}
+.game-hub-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:20px}
+
+footer{background:#252342;color:white;text-align:center;padding:35px}
+footer p{margin-top:10px}
+
+/* SETTINGS PANEL */
+.settings-panel{
+position:fixed;
+right:-360px;
+top:0;
+height:100%;
+width:330px;
+max-width:90%;
+background:var(--card);
+color:var(--text);
+z-index:100;
+padding:25px;
+box-shadow:-5px 0 25px #0002;
+transition:right .3s;
+overflow-y:auto;
+}
+.settings-panel.open{right:0}
+.settings-header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:30px;
+}
+.settings-header h2{font-size:23px}
+.close-btn{background:#eee;color:#333}
+.setting{
+padding:17px 0;
+border-bottom:1px solid #ddd;
+}
+.setting h3{font-size:15px;margin-bottom:12px}
+.setting p{font-size:12px;color:var(--muted);margin-bottom:10px}
+.setting select,.setting input{
+width:100%;
+padding:11px;
+border-radius:9px;
+border:1px solid #ccc;
+background:var(--card);
+color:var(--text);
+}
+.toggle{
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+.toggle input{width:20px;height:20px;accent-color:var(--primary)}
+.colors{display:flex;gap:12px}
+.color{
+width:35px;height:35px;border-radius:50%;
+border:3px solid transparent;
+cursor:pointer;
+}
+.color.selected{outline:3px solid var(--text)}
+.secret-lock{
+display:none;
+margin-top:18px;
+padding:16px;
+border-radius:12px;
+background:var(--bg);
+border:1px solid #ccc;
+}
+.secret-lock.open{display:block}
+.secret-lock h3{font-size:15px;margin-bottom:8px}
+.secret-lock p{font-size:12px;color:var(--muted);margin-bottom:10px}
+.secret-lock input{
+width:100%;
+padding:10px;
+border-radius:9px;
+border:1px solid #ccc;
+background:var(--card);
+color:var(--text);
+margin-bottom:10px;
+}
+.secret-lock button{width:100%}
+#secretStatus{font-size:12px;margin-top:8px;min-height:16px}
+.reset{background:#e84d65;width:100%;margin-top:22px}
+#overlay{
+display:none;
+position:fixed;
+inset:0;
+background:#0005;
+z-index:90;
+}
+#overlay.show{display:block}
+body.no-animations *,body.no-animations *:before,body.no-animations *:after{
+transition:none!important;
+animation:none!important;
+scroll-behavior:auto!important;
+}
+body.dark{
+--bg:#171729;
+--card:#25253c;
+--text:#f5f3ff;
+--muted:#c0bdd0;
+}
+body.dark .hero{
+background:linear-gradient(120deg,#292044,#40263e);
+}
+body.dark .hero p{color:#ddd}
+body.dark .resources,body.dark #gameHub{background:#202037}
+body.dark .answer,body.dark .lesson-tab,body.dark .tower-btn,body.dark button.secondary-btn{background:#393454;color:white}
+body.dark .lesson-tab.active,body.dark .tower-btn.selected,body.dark .game-tab.active{background:var(--primary);color:white}
+body.dark .tower-btn.sell-mode.selected{background:#e84d65;color:white}
+body.dark .lesson-box,body.dark .secret-lock,body.dark .game-hud{background:#1d1d31;border-color:#444}
+body.dark .lesson-quiz{border-top-color:#fff2}
+body.dark .close-btn,body.dark .close-course-btn{background:#444;color:white}
+@media(max-width:700px){
+header{flex-wrap:wrap;gap:15px}
+nav{flex-wrap:wrap}
+.hero{flex-direction:column;text-align:center}
+.hero h1{font-size:40px}
+.art{font-size:80px}
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">🌱 BrainBloom</div>
+<nav>
+<a href="#home">Home</a>
+<a href="#courses">Courses</a>
+<a href="#quiz">Quiz</a>
+<a href="#resources">Resources</a>
+<a href="#about">About</a>
+<a href="#gameHub" id="gameHubNav" style="display:none">🕹️ Game Hub</a>
+<button class="settings-btn" onclick="openSettings()">⚙️</button>
+</nav>
+</header>
+
+<div class="hero" id="home">
+<div>
+<h1>Learn More.<br>Dream Bigger! 🚀</h1>
+<p>Explore exciting subjects, play quizzes and discover something amazing every day!</p>
+<button onclick="go('courses')">Explore Courses →</button>
+<button onclick="go('quiz')">Play Quiz 🎮</button>
+</div>
+<div class="art">📚🌎✨</div>
+</div>
+
+<section id="courses">
+<div class="heading"><h2>🎓 Explore Courses</h2><p>Choose something interesting!</p></div>
+<div class="grid" id="courseGrid"></div>
+<div class="course-view" id="courseView">
+<div class="course-view-header">
+<div class="course-view-title">
+<span id="courseEmoji"></span>
+<h3 id="courseTitle"></h3>
+</div>
+<button class="close-course-btn" onclick="closeCourse()">✕ Close</button>
+</div>
+<p id="courseProgress"></p>
+<div class="course-tabs" id="courseTabs"></div>
+<div class="lesson-box">
+<h4 id="lessonHeading"></h4>
+<div class="lesson-content" id="lessonBody"></div>
+<div class="lesson-quiz">
+<h5 id="lessonQuizQ"></h5>
+<div class="lesson-quiz-answers" id="lessonQuizAnswers"></div>
+<p class="lesson-quiz-feedback" id="lessonQuizFeedback"></p>
+<button id="nextLessonBtn" onclick="nextLesson()">Next Lesson →</button>
+</div>
+</div>
+<button onclick="go('quiz')">Test Yourself in Big Quiz 🎮</button>
+</div>
+</section>
+
+<section id="quiz">
+<div class="heading"><h2>🧠 Brain Challenge</h2><p>Test your knowledge!</p></div>
+<div class="quiz">
+<p id="number">Question 1</p>
+<h3 id="question" style="margin:20px 0"></h3>
+<div class="answers" id="answers"></div>
+<p id="feedback"></p>
+<button id="next" onclick="next()">Next Question →</button>
+<button onclick="restart()" class="ghost-btn">Restart ↻</button>
+<h3 style="margin-top:20px">⭐ Score: <span id="score">0</span></h3>
+</div>
+</section>
+
+<section class="resources" id="resources">
+<div class="heading"><h2>📖 Learning Resources</h2><p>Explore these educational websites!</p></div>
+<div class="grid">
+<div class="card"><div class="emoji">🔬</div><h3>National Geographic Kids</h3><p>Discover nature and animals.</p><button onclick="window.open('https://kids.nationalgeographic.com/')">Visit ↗</button></div>
+<div class="card"><div class="emoji">📐</div><h3>Khan Academy</h3><p>Learn math and science.</p><button onclick="window.open('https://www.khanacademy.org/')">Visit ↗</button></div>
+<div class="card"><div class="emoji">💻</div><h3>Code.org</h3><p>Discover coding.</p><button onclick="window.open('https://code.org/')">Visit ↗</button></div>
+<div class="card"><div class="emoji">📚</div><h3>Project Gutenberg</h3><p>Read free books.</p><button onclick="window.open('https://www.gutenberg.org/')">Visit ↗</button></div>
+</div>
+</section>
+
+<section>
+<div class="daily">
+<h2>🌟 Daily Question</h2>
+<p>What is the largest planet in our solar system?</p>
+<button onclick="document.getElementById('dailyAnswer').textContent='JUPITER! 🪐'">Reveal Answer</button>
+<h2 id="dailyAnswer" style="margin-top:20px"></h2>
+</div>
+</section>
+
+<section id="about">
+<div class="heading"><h2>💜 About BrainBloom</h2><p>Learning should always be exciting!</p></div>
+<div class="grid">
+<div class="card"><div class="emoji">🎯</div><h3>Our Mission</h3><p>Make learning fun for everyone.</p></div>
+<div class="card"><div class="emoji">🚀</div><h3>Our Goal</h3><p>Help everyone discover something new.</p></div>
+<div class="card"><div class="emoji">🏆</div><h3>Our Community</h3><p>Celebrate curiosity and achievements.</p></div>
+</div>
+</section>
+
+<section id="gameHub">
+<div class="heading"><h2>🕹️ Secret Game Hub</h2><p>You found the hidden arcade! Pick a game below.</p></div>
+<div class="game-hub-box">
+<div class="game-hub-header">
+<div class="game-switcher">
+<button type="button" class="secondary-btn game-tab active" id="tabTD" onclick="switchGame('td')">🛡️ Bloom Defense (Tower Defense)</button>
+<button type="button" class="secondary-btn game-tab" id="tabGD" onclick="switchGame('gd')">⚡ Pulse Dash (Geometry Dash)</button>
+<button type="button" class="secondary-btn game-tab" id="tabBD" onclick="switchGame('bd')">🎯 Beat Drop (Rhythm Tapper)</button>
+<button type="button" class="secondary-btn game-tab" id="tabNL" onclick="switchGame('nl')">🎸 Neon Lanes (Lane Rhythm)</button>
+<button type="button" class="secondary-btn game-tab" id="tabSS" onclick="switchGame('ss')">🧟 Swarm Survivor (Bullet-Heaven)</button>
+<button type="button" class="secondary-btn game-tab" id="tabGS" onclick="switchGame('gs')">🧲 Gravity Shift (Gravity Flip)</button>
+</div>
+<span style="font-size:13px;color:var(--muted)">Arcade Unlocked</span>
+</div>
+
+<!-- TOWER DEFENSE -->
+<div class="game-stage active" id="stageTD">
+<div class="game-hud">
+<span>💰 Coins: <strong id="tdCoins">120</strong></span>
+<span>❤️ Lives: <strong id="tdLives">13</strong></span>
+<span>🌊 Wave: <strong id="tdWave">1</strong> / 8</span>
+<span>🏆 Score: <strong id="tdScore">0</strong> (Best: <strong id="tdBestScore">0</strong>)</span>
+<span id="tdStatus" style="color:var(--primary)">Tougher economy—plan your upgrades!</span>
+</div>
+
+<div class="td-toolbar">
+<button type="button" class="tower-btn selected" id="buyPulse" onclick="selectTowerType('pulse')">🎯 Blaster (55c)</button>
+<button type="button" class="tower-btn" id="buyFrost" onclick="selectTowerType('frost')">❄️ Frost Spire (80c)</button>
+<button type="button" class="tower-btn" id="buyCannon" onclick="selectTowerType('cannon')">💣 Boom Mortar (110c)</button>
+<button type="button" class="tower-btn" id="buyTesla" onclick="selectTowerType('tesla')">⚡ Tesla Coil (135c)</button>
+<button type="button" class="tower-btn" id="buyPyre" onclick="selectTowerType('pyre')">🔥 Inferno Pyre (140c)</button>
+<button type="button" class="tower-btn" id="buySniper" onclick="selectTowerType('sniper')">🎯 Sniper Prism (165c)</button>
+<button type="button" class="tower-btn sell-mode" id="modeSell" onclick="selectTowerType('sell')">💵 Sell Mode</button>
+<button type="button" onclick="startTDWave()" id="tdWaveBtn">▶ Start Wave</button>
+<button type="button" class="ghost-btn" onclick="resetTDGame()">↻ Reset</button>
+</div>
+
+<canvas id="tdCanvas" class="game-canvas" width="880" height="410"></canvas>
+<p class="game-help"><strong>How to play:</strong> Coins are tight—build carefully and <strong>click an existing character</strong> in build mode to <strong>upgrade</strong> (up to Lv. 3). <strong>Inferno Pyre</strong> burns targets over time; <strong>Sniper Prism</strong> hits far-away foes hard. Right-click or use <strong>Sell Mode</strong> for a 65% refund.</p>
+</div>
+
+<!-- GEOMETRY DASH -->
+<div class="game-stage" id="stageGD">
+<div class="game-hud">
+<span>📏 Progress: <strong id="gdProgress">0%</strong></span>
+<span>🔁 Attempts: <strong id="gdAttempts">1</strong></span>
+<span>🏅 Course Best: <strong id="gdBest">0%</strong></span>
+<span id="gdStatus" style="color:var(--primary)">Press Space / Click / Tap to Jump!</span>
+</div>
+
+<div class="td-toolbar">
+<button type="button" class="tower-btn selected" id="lvl0" onclick="setGDLevel(0)">🌈 Level 1: Neon Circuit</button>
+<button type="button" class="tower-btn" id="lvl1" onclick="setGDLevel(1)">🏙️ Level 2: Sky Spire</button>
+<button type="button" class="tower-btn" id="lvl2" onclick="setGDLevel(2)">🔥 Level 3: Hyper Core</button>
+<button type="button" onclick="jumpGD()">⬆ Jump</button>
+<button type="button" class="ghost-btn" onclick="restartGD(true)">↻ Restart Run</button>
+</div>
+
+<canvas id="gdCanvas" class="game-canvas" width="880" height="350"></canvas>
+<p class="game-help"><strong>How to play:</strong> Hold or tap <strong>Space</strong>, <strong>Up/W</strong>, or click/tap the canvas to jump over spikes and land on blocks. Yellow <strong>Boost Pads</strong> launch you extra high for tall jumps. Reach <strong>100%</strong> to clear each course!</p>
+</div>
+
+<!-- BEAT DROP (RHYTHM TAPPER) -->
+<div class="game-stage" id="stageBD">
+<div class="game-hud">
+<span>🎯 Score: <strong id="bdScore">0</strong> (Best: <strong id="bdBest">0</strong>)</span>
+<span>🔥 Combo: <strong id="bdCombo">0x</strong></span>
+<span>🎵 Accuracy: <strong id="bdAcc">100%</strong></span>
+<span>❤️ Shield: <strong id="bdHp">5</strong></span>
+<span id="bdStatus" style="color:var(--primary)">Click/tap target circles right as the shrinking ring locks in!</span>
+</div>
+
+<div class="td-toolbar">
+<button type="button" onclick="startBDGame()" id="bdStartBtn">▶ Start Session</button>
+<button type="button" class="tower-btn selected" id="bdSpeed1" onclick="setBDSpeed(1)">🐢 Chill Tempo</button>
+<button type="button" class="tower-btn" id="bdSpeed2" onclick="setBDSpeed(1.3)">⚡ Fast Tempo</button>
+<button type="button" class="ghost-btn" onclick="resetBDGame()">↻ Reset</button>
+</div>
+
+<canvas id="bdCanvas" class="game-canvas" width="880" height="390"></canvas>
+<p class="game-help"><strong>How to play:</strong> Beat circles spawn with an outer timing ring closing inward. Click or tap directly on a circle as the ring reaches its rim—<strong>PERFECT</strong> gives +300 &amp; big combo, <strong>GOOD</strong> gives +150. Missing a circle costs 1 shield.</p>
+</div>
+
+<!-- NEON LANES (LANE RHYTHM) -->
+<div class="game-stage" id="stageNL">
+<div class="game-hud">
+<span>🎸 Score: <strong id="nlScore">0</strong> (Best: <strong id="nlBest">0</strong>)</span>
+<span>🔥 Streak: <strong id="nlStreak">0</strong></span>
+<span>⚡ Overdrive: <strong id="nlOverdrive">0%</strong></span>
+<span>❤️ Hearts: <strong id="nlHp">5</strong></span>
+<span id="nlStatus" style="color:var(--primary)">Press A, S, D, F (or 1–4 / click lanes) on the hit line!</span>
+</div>
+
+<div class="td-toolbar">
+<button type="button" onclick="startNLGame()" id="nlStartBtn">▶ Start Track</button>
+<button type="button" class="tower-btn selected" id="nlDiff1" onclick="setNLDiff(1)">🎵 Groove</button>
+<button type="button" class="tower-btn" id="nlDiff2" onclick="setNLDiff(1.35)">🔥 Shred</button>
+<button type="button" onclick="triggerNLOverdrive()" id="nlOdBtn" disabled>⚡ Overdrive (100%)</button>
+<button type="button" class="ghost-btn" onclick="resetNLGame()">↻ Reset</button>
+</div>
+
+<canvas id="nlCanvas" class="game-canvas" width="880" height="390"></canvas>
+<p class="game-help"><strong>How to play:</strong> Hit incoming notes as they cross the glowing hit line using <strong>A</strong>, <strong>S</strong>, <strong>D</strong>, <strong>F</strong> (or <strong>1</strong>–<strong>4</strong>, or clicking/tapping a lane). Building streak charges <strong>Overdrive</strong>—activate it at 100% for 2× points and auto-shield protection!</p>
+</div>
+
+<!-- SWARM SURVIVOR (BULLET-HEAVEN) -->
+<div class="game-stage" id="stageSS">
+<div class="game-hud">
+<span>🧟 Kills: <strong id="ssKills">0</strong></span>
+<span>⭐ Lv: <strong id="ssLevel">1</strong></span>
+<span>⏱️ Time: <strong id="ssTime">0s</strong></span>
+<span>❤️ HP: <strong id="ssHp">100</strong></span>
+<span>🏆 Best: <strong id="ssBest">0s</strong></span>
+<span id="ssStatus" style="color:var(--primary)">Move with WASD / Arrows or drag on canvas—weapons auto-fire!</span>
+</div>
+
+<div class="td-toolbar">
+<button type="button" onclick="startSSGame()" id="ssStartBtn">▶ Start Survival</button>
+<button type="button" class="tower-btn" id="ssUp1" onclick="applySSUpgrade('rate')" disabled>⚡ Fire Rate +25%</button>
+<button type="button" class="tower-btn" id="ssUp2" onclick="applySSUpgrade('multishot')" disabled>🔱 +1 Projectile</button>
+<button type="button" class="tower-btn" id="ssUp3" onclick="applySSUpgrade('heal')" disabled>💚 Heal +40 HP</button>
+<button type="button" class="ghost-btn" onclick="resetSSGame()">↻ Reset</button>
+</div>
+
+<canvas id="ssCanvas" class="game-canvas" width="880" height="410"></canvas>
+<p class="game-help"><strong>How to play:</strong> Steer around the arena with <strong>WASD</strong>, <strong>Arrow keys</strong>, or by dragging/holding on the canvas. Your orbs/bolts fire automatically at nearby swarmers. Collect XP gems to level up and pick a power-up boost!</p>
+</div>
+
+<!-- GRAVITY SHIFT (GRAVITY FLIP) -->
+<div class="game-stage" id="stageGS">
+<div class="game-hud">
+<span>🧲 Gravity: <strong id="gsGravLabel">DOWN ↓</strong></span>
+<span>⏱️ Time: <strong id="gsTime">0.0s</strong></span>
+<span>🔁 Attempts: <strong id="gsAttempts">1</strong></span>
+<span>🏅 Best Time: <strong id="gsBest">—</strong></span>
+<span id="gsStatus" style="color:var(--primary)">Flip gravity to dodge floor &amp; ceiling hazards and reach the portal!</span>
+</div>
+
+<div class="td-toolbar">
+<button type="button" class="tower-btn selected" id="gsLvl0" onclick="setGSLevel(0)">🌌 1: Sector Alpha</button>
+<button type="button" class="tower-btn" id="gsLvl1" onclick="setGSLevel(1)">🔮 2: Core Vault</button>
+<button type="button" class="tower-btn" id="gsLvl2" onclick="setGSLevel(2)">🌠 3: Zero-G Spire</button>
+<button type="button" class="tower-btn" id="gsLvl3" onclick="setGSLevel(3)">⚡ 4: Pulse Reactor</button>
+<button type="button" class="tower-btn" id="gsLvl4" onclick="setGSLevel(4)">🌀 5: Chronos Rift</button>
+<button type="button" class="tower-btn" id="gsLvl5" onclick="setGSLevel(5)">🕳️ 6: Event Horizon</button>
+<button type="button" onclick="flipGSGravity()">⇅ Flip Gravity (Space / F)</button>
+<button type="button" class="ghost-btn" onclick="restartGSRun(true)">↻ Restart</button>
+</div>
+
+<canvas id="gsCanvas" class="game-canvas" width="880" height="370"></canvas>
+<p class="game-help"><strong>How to play:</strong> Flip gravity between the <strong>floor</strong> and <strong>ceiling</strong> using <strong>Space</strong>, <strong>Up/W</strong>, <strong>F</strong>, the <strong>Flip Gravity</strong> button, or clicking/tapping the canvas. Use <strong>Left/A</strong> and <strong>Right/D</strong> to fine-tune horizontal movement, dodge static spikes, moving drones, and pulsing lasers, hit <strong>checkpoints</strong>, and reach the green <strong>Portal</strong>!</p>
+</div>
+
+<div class="game-hub-actions">
+<button type="button" class="ghost-btn" onclick="clearArcadeRecords()">🗑️ Clear Saved Scores</button>
+<button type="button" class="ghost-btn" onclick="lockGameHub()">🔒 Lock Game Hub</button>
+</div>
+</div>
+</section>
+
+<footer>
+<h2>🌱 BrainBloom</h2>
+<p>Learn something amazing every day! 💜</p>
+</footer>
+
+<!-- SETTINGS PANEL -->
+<div id="overlay" onclick="closeSettings()"></div>
+<aside class="settings-panel" id="settingsPanel">
+<div class="settings-header">
+<h2>⚙️ Settings</h2>
+<button class="close-btn" onclick="closeSettings()">✕</button>
+</div>
+
+<div class="setting">
+<h3>🌙 Appearance</h3>
+<div class="toggle">
+<span>Dark Mode</span>
+<input type="checkbox" id="darkMode" onchange="setDark(this.checked)">
+</div>
+</div>
+
+<div class="setting">
+<h3>🎨 Theme Color</h3>
+<p>Choose your favorite color.</p>
+<div class="colors">
+<div class="color selected" style="background:#7655e9" onclick="setColor('#7655e9',this)"></div>
+<div class="color" style="background:#ed65a2" onclick="setColor('#ed65a2',this)"></div>
+<div class="color" style="background:#2196c9" onclick="setColor('#2196c9',this)"></div>
+<div class="color" style="background:#26a879" onclick="setColor('#26a879',this)"></div>
+<div class="color" style="background:#ed8738" onclick="setColor('#ed8738',this)"></div>
+</div>
+</div>
+
+<div class="setting">
+<h3>🔤 Font Size</h3>
+<select id="fontSize" onchange="setFont(this.value)">
+<option value="14">Small</option>
+<option value="16" selected>Normal</option>
+<option value="18">Large</option>
+<option value="21">Extra Large</option>
+</select>
+</div>
+
+<div class="setting">
+<h3>🔊 Sound</h3>
+<div class="toggle">
+<span>Enable Sounds</span>
+<input type="checkbox" id="soundMode" checked onchange="saveSettings()">
+</div>
+</div>
+
+<div class="setting">
+<h3>✨ Animations</h3>
+<div class="toggle">
+<span>Enable Animations</span>
+<input type="checkbox" id="animationMode" checked onchange="setAnimations(this.checked)">
+</div>
+</div>
+
+<div class="secret-lock" id="secretLock">
+<h3>🔒 Lock</h3>
+<p>Enter the code to unlock.</p>
+<input type="password" id="lockCodeInput" placeholder="Enter code" onkeydown="if(event.key==='Enter')submitLockCode()">
+<button type="button" onclick="submitLockCode()">Unlock</button>
+<p id="secretStatus"></p>
+</div>
+
+<button class="reset" onclick="resetSettings()">↻ Reset All Settings</button>
+</aside>
+
+<script>
+function go(id){
+document.getElementById(id).scrollIntoView({behavior:"smooth"});
+}
+
+function isSoundEnabled(){
+const el=document.getElementById("soundMode");
+return el?el.checked:true;
+}
+
+function areAnimationsEnabled(){
+const el=document.getElementById("animationMode");
+return el?el.checked:true;
+}
+
+let audioCtx=null;
+function playTone(freq,duration=0.08,type="sine",gainVal=0.06){
+if(!isSoundEnabled())return;
+try{
+if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+if(audioCtx.state==="suspended")audioCtx.resume();
+const osc=audioCtx.createOscillator();
+const gain=audioCtx.createGain();
+osc.type=type;
+osc.frequency.setValueAtTime(freq,audioCtx.currentTime);
+gain.gain.setValueAtTime(gainVal,audioCtx.currentTime);
+gain.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+duration);
+osc.connect(gain);
+gain.connect(audioCtx.destination);
+osc.start();
+osc.stop(audioCtx.currentTime+duration);
+}catch(e){}
+}
+
+function openSettings(){
+document.getElementById("settingsPanel").classList.add("open");
+document.getElementById("overlay").classList.add("show");
+}
+function closeSettings(){
+document.getElementById("settingsPanel").classList.remove("open");
+document.getElementById("overlay").classList.remove("show");
+secretBuffer="";
+}
+
+let secretBuffer="";
+const secretTrigger="HEEhee";
+
+document.addEventListener("keydown",(e)=>{
+if(e.code==="Space"||e.key==="ArrowUp"||e.code==="KeyW"){
+if(activeGame==="gd"&&document.getElementById("gameHub").classList.contains("unlocked")){
+e.preventDefault();
+gdJumpHeld=true;
+jumpGD();
+}else if(activeGame==="gs"&&document.getElementById("gameHub").classList.contains("unlocked")){
+e.preventDefault();
+if(!e.repeat)flipGSGravity();
+}
+}
+if(e.code==="KeyF"&&activeGame==="gs"&&document.getElementById("gameHub").classList.contains("unlocked")){
+e.preventDefault();
+if(!e.repeat)flipGSGravity();
+}
+if(!document.getElementById("settingsPanel").classList.contains("open"))return;
+if(document.activeElement===document.getElementById("lockCodeInput"))return;
+if(e.key.length!==1)return;
+secretBuffer=(secretBuffer+e.key).slice(-secretTrigger.length);
+if(secretBuffer===secretTrigger){
+secretBuffer="";
+const lock=document.getElementById("secretLock");
+lock.classList.add("open");
+document.getElementById("secretStatus").textContent="";
+document.getElementById("lockCodeInput").focus();
+}
+});
+
+document.addEventListener("keyup",(e)=>{
+if(e.code==="Space"||e.key==="ArrowUp"||e.code==="KeyW"){
+gdJumpHeld=false;
+}
+});
+
+function submitLockCode(){
+const input=document.getElementById("lockCodeInput");
+const status=document.getElementById("secretStatus");
+if(input.value.trim()==="4747"){
+status.textContent="✅ Unlocked! Opening Game Hub...";
+input.value="";
+unlockGameHub();
+setTimeout(()=>{
+closeSettings();
+go("gameHub");
+},300);
+}else{
+status.textContent="❌ Incorrect code.";
+}
+}
+
+function unlockGameHub(){
+document.getElementById("gameHub").classList.add("unlocked");
+document.getElementById("gameHubNav").style.display="inline";
+resetTDGame();
+setGDLevel(gdLevelIdx,true);
+resetBDGame();
+resetNLGame();
+resetSSGame();
+setGSLevel(gsLevelIdx,true);
+}
+
+function lockGameHub(){
+document.getElementById("gameHub").classList.remove("unlocked");
+document.getElementById("gameHubNav").style.display="none";
+document.getElementById("secretLock").classList.remove("open");
+tdWaveActive=false;
+bdActive=false;
+nlActive=false;
+ssActive=false;
+go("home");
+}
+
+function saveSettings(){
+const settings={
+dark:document.getElementById("darkMode").checked,
+color:getComputedStyle(document.documentElement).getPropertyValue("--primary").trim(),
+font:document.getElementById("fontSize").value,
+sound:document.getElementById("soundMode").checked,
+animations:document.getElementById("animationMode").checked
+};
+localStorage.setItem("brainBloomSettings",JSON.stringify(settings));
+}
+
+function setDark(value){
+document.body.classList.toggle("dark",value);
+saveSettings();
+}
+
+function setColor(color,element){
+document.documentElement.style.setProperty("--primary",color);
+document.querySelectorAll(".color").forEach(c=>c.classList.remove("selected"));
+element.classList.add("selected");
+saveSettings();
+}
+
+function setFont(value){
+document.body.style.fontSize=value+"px";
+saveSettings();
+}
+
+function setAnimations(value){
+document.body.classList.toggle("no-animations",!value);
+saveSettings();
+}
+
+function loadSettings(){
+const s=JSON.parse(localStorage.getItem("brainBloomSettings")||"null");
+if(!s)return;
+document.getElementById("darkMode").checked=!!s.dark;
+document.getElementById("soundMode").checked=s.sound!==false;
+document.getElementById("animationMode").checked=s.animations!==false;
+document.getElementById("fontSize").value=s.font||"16";
+document.body.classList.toggle("dark",!!s.dark);
+document.body.style.fontSize=(s.font||16)+"px";
+document.body.classList.toggle("no-animations",s.animations===false);
+if(s.color){
+document.documentElement.style.setProperty("--primary",s.color);
+document.querySelectorAll(".color").forEach(c=>{
+c.classList.toggle("selected",c.style.backgroundColor===s.color);
+});
+}
+}
+
+function resetSettings(){
+localStorage.removeItem("brainBloomSettings");
+document.body.classList.remove("dark","no-animations");
+document.body.style.fontSize="16px";
+document.documentElement.style.setProperty("--primary","#7655e9");
+document.getElementById("darkMode").checked=false;
+document.getElementById("soundMode").checked=true;
+document.getElementById("animationMode").checked=true;
+document.getElementById("fontSize").value="16";
+document.querySelectorAll(".color").forEach((c,i)=>c.classList.toggle("selected",i===0));
+}
+
+const courses=[
+["🔬","Science","Explore experiments and nature.",[
+["The Scientific Method",[
+"Science begins when you notice something interesting and ask why it happens. Instead of just guessing and moving on, scientists turn their curiosity into a testable prediction called a hypothesis.",
+"Next, they run a fair experiment by changing only one thing at a time (a variable) while keeping everything else the same. That way, if the result changes, they know exactly what caused it.",
+"Finally, scientists record their observations and check whether the evidence supports their hypothesis. Even when a hypothesis turns out wrong, it teaches something valuable!"
+],"What is a testable prediction in a science experiment called?",["A hypothesis","A telescope","A conclusion"],0],
+["States of Matter",[
+"Everything you can touch, drink, or breathe is made of matter, and matter is built from tiny particles too small to see. How tightly those particles pack together decides its state.",
+"In solids like ice or wood, particles are locked closely together so the object keeps its own shape. In liquids like water, particles slide past each other and take the shape of their container.",
+"In gases like air or steam, particles zoom around freely to fill any space. Adding or removing heat can make matter switch states—like ice melting into water and boiling into steam."
+],"In which state of matter do particles move freely to fill any container?",["Solid","Liquid","Gas"],2],
+["Physical vs. Chemical Changes",[
+"Not all changes to matter are the same. A physical change alters how something looks or feels—like tearing paper, folding foil, or freezing water—without turning it into a brand-new substance.",
+"A chemical change happens when particles rearrange to create something completely new. Baking a cake, rust forming on iron, or vinegar fizzing with baking soda are classic chemical changes.",
+"Clues that a chemical change happened include color changes, heat or light being released, bubbles of a new gas, or a change you can't easily undo."
+],"Which one is a chemical change?",["Melting ice","Baking a cake","Cutting paper"],1]
+]],
+["🧮","Math","Practice puzzles and numbers.",[
+["Patterns & Sequences",[
+"A number pattern follows a consistent rule from one step to the next. Sometimes you add or subtract the same amount, and other times you multiply or double each term.",
+"Spotting the rule lets you predict terms far down the list without counting every single one. Always check at least two steps in a row so you don't get fooled by a coincidence!",
+"Try looking at the sequence 3, 6, 12, 24: each number doubles the one before it, so the next number is 48."
+],"What comes next in the pattern 2, 6, 18, 54?",["108","162","72"],1],
+["Fractions & Parts",[
+"A fraction shows equal parts of a whole. The bottom number (denominator) tells how many equal pieces make one whole, and the top number (numerator) tells how many pieces you have.",
+"If a pizza is cut into 8 equal slices and you eat 3 slices, you ate 3/8 of the pizza. The larger the denominator, the smaller each individual slice becomes.",
+"Two fractions can look different yet name the exact same amount—for example, 1/2 and 2/4 both represent half of a whole."
+],"In the fraction 3/5, what does the 5 represent?",["How many parts are shaded","Total equal parts in one whole","How many wholes there are"],1],
+["Area & Perimeter",[
+"Perimeter is the distance all the way around the outside edge of a shape, like walking along a fence. You find a rectangle's perimeter by adding up all four sides.",
+"Area is the amount of space inside a flat surface, measured in square units. For a rectangle, you multiply length by width instead of adding around the outside.",
+"A 4 by 3 rectangle has a perimeter of 14 units, while its area is 12 square units."
+],"What is the area of a rectangle that is 5 units long and 4 units wide?",["9 square units","18 square units","20 square units"],2]
+]],
+["🌍","Geography","Travel around the world.",[
+["Continents & Oceans",[
+"Earth has seven continents—Asia, Africa, North America, South America, Antarctica, Europe, and Australia—along with five major oceans covering most of the planet.",
+"Asia is the largest continent by both land area and population, while Australia is the smallest continent. Antarctica is covered in ice and has no permanent population.",
+"The Pacific Ocean is the deepest and largest ocean on Earth, stretching wider than all landmasses combined."
+],"Which continent is the largest?",["Africa","Asia","Europe"],1],
+["Maps, Latitude & Longitude",[
+"Geographers use imaginary grid lines on globes and maps to pinpoint locations anywhere on Earth. Latitude lines run east-west and measure distance north or south of the Equator.",
+"The Equator sits at 0° latitude and generally experiences warm temperatures year-round. Longitude lines run north-south from pole to pole and measure distance east or west of the Prime Meridian.",
+"Using both coordinates together gives a precise address on the globe."
+],"Which line sits at 0° latitude?",["Prime Meridian","Equator","Tropic of Cancer"],1],
+["Landforms & Climates",[
+"Wind, water, ice, and tectonic movement shape Earth's landforms over millions of years. Mountains rise where crust pushes upward, canyons form as rivers carve rock, and deltas build where rivers drop sediment.",
+"Climate describes typical weather patterns in a place over a long time. Factors like elevation, distance from the ocean, and latitude all shape local climate.",
+"High mountain peaks can stay snowy even near the Equator because air gets cooler as elevation increases."
+],"How do canyons typically form over long periods of time?",["Rivers carving through rock","Ocean tides freezing","Volcanoes shrinking"],0]
+]],
+["💻","Coding","Learn how computers think.",[
+["Algorithms & Logic",[
+"An algorithm is simply a clear, step-by-step set of instructions for solving a problem or finishing a task—just like a recipe for baking cookies.",
+"Computers follow instructions literally and in order, so clarity matters. If a step is missing or out of order, the program can give unexpected results.",
+"Good programmers break big problems into smaller steps and test each piece as they go."
+],"What is an algorithm?",["A step-by-step set of instructions","A computer monitor","A type of battery"],0],
+["Loops & Repetition",[
+"Instead of writing the same instruction over and over, programmers use loops to repeat an action automatically. Loops save time, keep code tidy, and make updates much easier.",
+"A counted loop runs a set number of times (like drawing 4 sides of a square), while a conditional loop keeps going until a condition changes (like until a game timer hits zero).",
+"If a loop's stop condition can never happen, it becomes an infinite loop!"
+],"Why do programmers use loops?",["To repeat actions without writing duplicate code","To delete the keyboard","To make colors darker"],0],
+["Variables & Conditions",[
+"A variable is a named storage box in a program that holds a value—like score, lives, or playerName—which can change while the program runs.",
+"Conditional statements like if / else let a program make decisions based on those values. For example: if score >= 10, show a celebration message.",
+"Combining variables and conditions is how games track progress, check answers, and react to your moves."
+],"What does a variable do in a program?",["Stores a value that can be used or changed","Turns off the screen","Draws a circle automatically"],0]
+]]
+];
+
+const completedLessons=JSON.parse(localStorage.getItem("brainBloomCompletedLessons")||"{}");
+let activeCourseIndex=null;
+let activeLessonIndex=0;
+
+function saveCompletedLessons(){
+localStorage.setItem("brainBloomCompletedLessons",JSON.stringify(completedLessons));
+}
+
+function getCourseCompletedCount(courseIdx){
+const list=completedLessons[courseIdx]||[];
+return list.filter(Boolean).length;
+}
+
+const courseGrid=document.getElementById("courseGrid");
+courses.forEach((c,i)=>{
+const card=document.createElement("div");
+card.className="card";
+card.innerHTML=`<div class="emoji">${c[0]}</div><h3>${c[1]}</h3><p>${c[2]}</p><button onclick="openCourse(${i})">Start Course</button>`;
+courseGrid.appendChild(card);
+});
+
+function openCourse(courseIdx,lessonIdx=0){
+activeCourseIndex=courseIdx;
+activeLessonIndex=lessonIdx;
+const course=courses[courseIdx];
+document.getElementById("courseEmoji").textContent=course[0];
+document.getElementById("courseTitle").textContent=course[1]+" Course";
+const view=document.getElementById("courseView");
+view.classList.add("open");
+renderCourseView();
+view.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+
+function closeCourse(){
+document.getElementById("courseView").classList.remove("open");
+activeCourseIndex=null;
+}
+
+function renderCourseView(){
+if(activeCourseIndex===null)return;
+const course=courses[activeCourseIndex];
+const lessons=course[3];
+const doneList=completedLessons[activeCourseIndex]||[];
+const doneCount=getCourseCompletedCount(activeCourseIndex);
+document.getElementById("courseProgress").textContent=`Completed ${doneCount} of ${lessons.length} lessons`;
+
+const tabsEl=document.getElementById("courseTabs");
+tabsEl.innerHTML="";
+lessons.forEach((les,idx)=>{
+const btn=document.createElement("button");
+btn.type="button";
+btn.className="lesson-tab"+(idx===activeLessonIndex?" active":"")+(doneList[idx]?" done":"");
+btn.textContent=`${idx+1}. ${les[0]}${doneList[idx]?" ✓":""}`;
+btn.onclick=()=>{
+activeLessonIndex=idx;
+renderCourseView();
+};
+tabsEl.appendChild(btn);
+});
+
+const current=lessons[activeLessonIndex];
+document.getElementById("lessonHeading").textContent=`Lesson ${activeLessonIndex+1}: ${current[0]}`;
+const bodyEl=document.getElementById("lessonBody");
+bodyEl.innerHTML="";
+current[1].forEach(para=>{
+const p=document.createElement("p");
+p.textContent=para;
+bodyEl.appendChild(p);
+});
+
+document.getElementById("lessonQuizQ").textContent="Quick Check: "+current[2];
+const fb=document.getElementById("lessonQuizFeedback");
+fb.textContent="";
+fb.style.color="";
+const nextBtn=document.getElementById("nextLessonBtn");
+nextBtn.style.display="none";
+nextBtn.textContent=activeLessonIndex<lessons.length-1?"Next Lesson →":"Finish Course ✓";
+
+const ansEl=document.getElementById("lessonQuizAnswers");
+ansEl.innerHTML="";
+current[3].forEach((choice,choiceIdx)=>{
+const b=document.createElement("button");
+b.type="button";
+b.className="answer";
+b.textContent=choice;
+b.onclick=()=>checkLessonAnswer(choiceIdx,current[4],b,ansEl);
+ansEl.appendChild(b);
+});
+}
+
+function checkLessonAnswer(chosenIdx,correctIdx,btn,container){
+const buttons=container.querySelectorAll("button");
+buttons.forEach(b=>b.disabled=true);
+const fb=document.getElementById("lessonQuizFeedback");
+const nextBtn=document.getElementById("nextLessonBtn");
+if(chosenIdx===correctIdx){
+btn.classList.add("correct");
+fb.textContent="🎉 Nice job! That's correct.";
+fb.style.color="#1d7a56";
+if(!completedLessons[activeCourseIndex])completedLessons[activeCourseIndex]=[];
+completedLessons[activeCourseIndex][activeLessonIndex]=true;
+saveCompletedLessons();
+const course=courses[activeCourseIndex];
+const doneCount=getCourseCompletedCount(activeCourseIndex);
+document.getElementById("courseProgress").textContent=`Completed ${doneCount} of ${course[3].length} lessons`;
+const tabs=document.getElementById("courseTabs").querySelectorAll("button");
+if(tabs[activeLessonIndex]&&!tabs[activeLessonIndex].textContent.endsWith("✓")){
+tabs[activeLessonIndex].classList.add("done");
+tabs[activeLessonIndex].textContent+=" ✓";
+}
+nextBtn.style.display="inline-block";
+}else{
+btn.classList.add("wrong");
+buttons[correctIdx].classList.add("correct");
+fb.textContent="Not quite—try the next lesson or click another tab to review!";
+fb.style.color="#b8324a";
+nextBtn.style.display="inline-block";
+}
+}
+
+function nextLesson(){
+if(activeCourseIndex===null)return;
+const lessons=courses[activeCourseIndex][3];
+if(activeLessonIndex<lessons.length-1){
+activeLessonIndex++;
+renderCourseView();
+}else{
+document.getElementById("lessonQuizFeedback").textContent="🏆 You finished every lesson in this course!";
+document.getElementById("nextLessonBtn").style.display="none";
+}
+}
+
+const questions=[
+["What gas do plants absorb from the air?",["Oxygen","Carbon Dioxide","Nitrogen","Helium"],1],
+["How many continents are on Earth?",["5","6","7","8"],2],
+["What is 12 × 8?",["84","92","96","108"],2],
+["Which planet is closest to the Sun?",["Venus","Mars","Mercury","Earth"],2],
+["What is H2O commonly known as?",["Salt","Water","Oxygen","Sugar"],1],
+["Which ocean is the largest on Earth?",["Atlantic","Indian","Arctic","Pacific"],3],
+["What part of a plant absorbs water from soil?",["Leaves","Roots","Flowers","Petals"],1],
+["How many degrees are in a right angle?",["45°","90°","180°","360°"],1],
+["Which animal is a mammal?",["Shark","Frog","Dolphin","Eagle"],2],
+["What does HTML stand for in web pages?",["HyperText Markup Language","High Transfer Machine Logic","Home Tool Markup Link","Hyperlink Text Mode List"],0]
+];
+
+let qIndex=0,score=0,answered=false;
+const numberEl=document.getElementById("number");
+const questionEl=document.getElementById("question");
+const answersEl=document.getElementById("answers");
+const feedbackEl=document.getElementById("feedback");
+const nextBtn=document.getElementById("next");
+const scoreEl=document.getElementById("score");
+
+function loadQuestion(){
+answered=false;
+feedbackEl.textContent="";
+nextBtn.style.display="none";
+const q=questions[qIndex];
+numberEl.textContent=`Question ${qIndex+1} of ${questions.length}`;
+questionEl.textContent=q[0];
+answersEl.innerHTML="";
+q[1].forEach((a,i)=>{
+const btn=document.createElement("button");
+btn.className="answer";
+btn.textContent=a;
+btn.onclick=()=>selectAnswer(i,btn);
+answersEl.appendChild(btn);
+});
+}
+
+function selectAnswer(i,btn){
+if(answered)return;
+answered=true;
+const correct=questions[qIndex][2];
+const all=answersEl.querySelectorAll("button");
+all.forEach(b=>b.disabled=true);
+if(i===correct){
+btn.classList.add("correct");
+feedbackEl.textContent="🎉 Correct!";
+score++;
+scoreEl.textContent=score;
+}else{
+btn.classList.add("wrong");
+all[correct].classList.add("correct");
+feedbackEl.textContent="❌ Not quite! Correct answer: "+questions[qIndex][1][correct];
+}
+nextBtn.style.display="inline-block";
+}
+
+function next(){
+qIndex++;
+if(qIndex<questions.length){
+loadQuestion();
+}else{
+numberEl.textContent="Quiz Complete!";
+questionEl.textContent=`You scored ${score} out of ${questions.length}!`;
+answersEl.innerHTML="";
+feedbackEl.textContent=score>=7?"🌟 Amazing job!":score>=4?"👍 Good effort!":"💪 Keep practicing!";
+nextBtn.style.display="none";
+}
+}
+
+function restart(){
+qIndex=0;
+score=0;
+scoreEl.textContent=0;
+loadQuestion();
+}
+
+/* ================= GAME HUB (6 GAMES) ================= */
+let activeGame="td";
+const arcadeStorageKey="brainBloomArcadeV1";
+
+function loadArcadeRecords(){
+try{
+return JSON.parse(localStorage.getItem(arcadeStorageKey)||"{}");
+}catch(e){
+return {};
+}
+}
+
+function saveArcadeRecords(rec){
+try{
+localStorage.setItem(arcadeStorageKey,JSON.stringify(rec));
+}catch(e){}
+}
+
+function clearArcadeRecords(){
+localStorage.removeItem(arcadeStorageKey);
+tdBestScore=0;
+bdBestScore=0;
+nlBestScore=0;
+ssBestTime=0;
+gsBestTimes={};
+document.getElementById("tdBestScore").textContent=0;
+document.getElementById("bdBest").textContent=0;
+document.getElementById("nlBest").textContent=0;
+document.getElementById("ssBest").textContent="0s";
+updateGSBestUI();
+playTone(260,0.12,"triangle",0.06);
+}
+
+function switchGame(gameKey){
+activeGame=gameKey;
+const map={td:"tabTD",gd:"tabGD",bd:"tabBD",nl:"tabNL",ss:"tabSS",gs:"tabGS"};
+const stageMap={td:"stageTD",gd:"stageGD",bd:"stageBD",nl:"stageNL",ss:"stageSS",gs:"stageGS"};
+Object.keys(map).forEach(k=>{
+document.getElementById(map[k]).classList.toggle("active",k===gameKey);
+document.getElementById(stageMap[k]).classList.toggle("active",k===gameKey);
+});
+if(gameKey!=="gd")gdJumpHeld=false;
+}
+
+/* ---------- 1) BLOOM DEFENSE (TOWER DEFENSE) ---------- */
+const tdCanvas=document.getElementById("tdCanvas");
+const tdCtx=tdCanvas.getContext("2d");
+const TD_GRID_W=16,TD_GRID_H=7,TD_TILE=50,TD_OFFSET_X=40,TD_OFFSET_Y=30;
+const tdPathCells=[
+[0,1],[1,1],[2,1],[3,1],[3,2],[3,3],[3,4],[4,4],[5,4],[6,4],[6,3],[6,2],[6,1],
+[7,1],[8,1],[9,1],[10,1],[10,2],[10,3],[10,4],[10,5],[11,5],[12,5],[13,5],[13,4],[13,3],[14,3],[15,3]
+];
+const tdPathSet=new Set(tdPathCells.map(([c,r])=>`${c},${r}`));
+
+const TOWER_SPECS={
+pulse:{name:"Blaster",cost:55,range:130,cooldown:0.46,dmg:20,color:"#7655e9",emoji:"🎯"},
+frost:{name:"Frost Spire",cost:80,range:125,cooldown:0.85,dmg:12,slow:0.45,color:"#2196c9",emoji:"❄️"},
+cannon:{name:"Boom Mortar",cost:110,range:145,cooldown:1.15,dmg:38,splash:62,color:"#ed8738",emoji:"💣"},
+tesla:{name:"Tesla Coil",cost:135,range:122,cooldown:0.78,dmg:28,chain:2,color:"#f5c518",emoji:"⚡"},
+pyre:{name:"Inferno Pyre",cost:140,range:115,cooldown:0.7,dmg:14,burnDps:14,color:"#e84d65",emoji:"🔥"},
+sniper:{name:"Sniper Prism",cost:165,range:255,cooldown:1.45,dmg:82,color:"#26a879",emoji:"🎯"}
+};
+
+let tdSelectedTool="pulse";
+let tdCoins=120,tdLives=13,tdWave=1,tdScore=0;
+let tdBestScore=loadArcadeRecords().tdBest||0;
+let tdWaveActive=false,tdSpawnQueue=[],tdSpawnTimer=0;
+let tdTowers=[],tdEnemies=[],tdProjectiles=[],tdParticles=[];
+let tdHoverCell=null,tdLastTime=0;
+document.getElementById("tdBestScore").textContent=tdBestScore;
+
+function cellCenter(c,r){
+return{x:TD_OFFSET_X+c*TD_TILE+TD_TILE/2,y:TD_OFFSET_Y+r*TD_TILE+TD_TILE/2};
+}
+
+function selectTowerType(type){
+tdSelectedTool=type;
+const ids={pulse:"buyPulse",frost:"buyFrost",cannon:"buyCannon",tesla:"buyTesla",pyre:"buyPyre",sniper:"buySniper",sell:"modeSell"};
+Object.entries(ids).forEach(([k,id])=>{
+document.getElementById(id).classList.toggle("selected",k===type);
+});
+document.getElementById("tdStatus").textContent=type==="sell"
+?"Sell Mode: click a character (or right-click) for 65% refund."
+:`Selected ${TOWER_SPECS[type].name} (${TOWER_SPECS[type].cost}c). Click an existing character to upgrade!`;
+}
+
+function resetTDGame(){
+tdCoins=120;
+tdLives=13;
+tdWave=1;
+tdScore=0;
+tdWaveActive=false;
+tdSpawnQueue=[];
+tdSpawnTimer=0;
+tdTowers=[];
+tdEnemies=[];
+tdProjectiles=[];
+tdParticles=[];
+document.getElementById("tdWaveBtn").disabled=false;
+document.getElementById("tdStatus").textContent="Tougher economy—plan your upgrades!";
+updateTDHud();
+}
+
+function updateTDHud(){
+document.getElementById("tdCoins").textContent=tdCoins;
+document.getElementById("tdLives").textContent=tdLives;
+document.getElementById("tdWave").textContent=Math.min(tdWave,8);
+document.getElementById("tdScore").textContent=tdScore;
+if(tdScore>tdBestScore){
+tdBestScore=tdScore;
+const rec=loadArcadeRecords();
+rec.tdBest=tdBestScore;
+saveArcadeRecords(rec);
+}
+document.getElementById("tdBestScore").textContent=tdBestScore;
+}
+
+function startTDWave(){
+if(tdWaveActive||tdLives<=0)return;
+if(tdWave>8){
+document.getElementById("tdStatus").textContent="🏆 All 8 waves cleared! Hit Reset to play again.";
+return;
+}
+tdWaveActive=true;
+tdSpawnQueue=[];
+const count=7+tdWave*3;
+for(let i=0;i<count;i++){
+let kind="grunt";
+if(tdWave>=2&&i%4===3)kind="runner";
+if(tdWave>=3&&i%5===4)kind="tank";
+if(tdWave>=5&&i%6===5)kind="splitter";
+if(tdWave===8&&i===count-1)kind="boss";
+tdSpawnQueue.push(kind);
+}
+tdSpawnTimer=0.35;
+document.getElementById("tdWaveBtn").disabled=true;
+document.getElementById("tdStatus").textContent=`Wave ${tdWave} incoming!`;
+updateTDHud();
+}
+
+function spawnTDEnemy(kind){
+const start=cellCenter(tdPathCells[0][0],tdPathCells[0][1]);
+const waveScale=1+(tdWave-1)*0.22;
+const presets={
+grunt:{hp:56*waveScale,speed:66,reward:11,radius:13,color:"#e84d65"},
+runner:{hp:38*waveScale,speed:104,reward:13,radius:11,color:"#ed65a2"},
+tank:{hp:145*waveScale,speed:44,reward:19,radius:16,color:"#ed8738"},
+splitter:{hp:82*waveScale,speed:62,reward:16,radius:14,color:"#2196c9",splits:true},
+boss:{hp:460*waveScale,speed:38,reward:60,radius:22,color:"#ff3b5c"}
+};
+const p=presets[kind]||presets.grunt;
+tdEnemies.push({
+x:start.x,y:start.y,wpIndex:1,
+hp:p.hp,maxHp:p.hp,baseSpeed:p.speed,speed:p.speed,
+reward:p.reward,radius:p.radius,color:p.color,
+slowTimer:0,burnTimer:0,burnDps:0,splits:!!p.splits
+});
+}
+
+function getTDCellFromEvent(e){
+const rect=tdCanvas.getBoundingClientRect();
+const sx=tdCanvas.width/rect.width;
+const sy=tdCanvas.height/rect.height;
+const x=(e.clientX-rect.left)*sx;
+const y=(e.clientY-rect.top)*sy;
+const c=Math.floor((x-TD_OFFSET_X)/TD_TILE);
+const r=Math.floor((y-TD_OFFSET_Y)/TD_TILE);
+if(c<0||c>=TD_GRID_W||r<0||r>=TD_GRID_H)return null;
+return{c,r};
+}
+
+tdCanvas.addEventListener("mousemove",(e)=>{
+tdHoverCell=getTDCellFromEvent(e);
+});
+tdCanvas.addEventListener("mouseleave",()=>{
+tdHoverCell=null;
+});
+tdCanvas.addEventListener("contextmenu",(e)=>{
+e.preventDefault();
+const cell=getTDCellFromEvent(e);
+if(!cell)return;
+const idx=tdTowers.findIndex(t=>t.c===cell.c&&t.r===cell.r);
+if(idx!==-1){
+const refund=Math.round(tdTowers[idx].invested*0.65);
+tdCoins+=refund;
+tdTowers.splice(idx,1);
+playTone(330,0.09,"triangle",0.06);
+document.getElementById("tdStatus").textContent=`Sold character for +${refund}c refund.`;
+updateTDHud();
+}
+});
+tdCanvas.addEventListener("click",(e)=>{
+if(tdLives<=0)return;
+const cell=getTDCellFromEvent(e);
+if(!cell)return;
+const existingIdx=tdTowers.findIndex(t=>t.c===cell.c&&t.r===cell.r);
+
+if(tdSelectedTool==="sell"){
+if(existingIdx!==-1){
+const refund=Math.round(tdTowers[existingIdx].invested*0.65);
+tdCoins+=refund;
+tdTowers.splice(existingIdx,1);
+playTone(330,0.09,"triangle",0.06);
+document.getElementById("tdStatus").textContent=`Sold character for +${refund}c refund.`;
+updateTDHud();
+}
+return;
+}
+
+if(existingIdx!==-1){
+const tw=tdTowers[existingIdx];
+if(tw.level>=3){
+document.getElementById("tdStatus").textContent=`${tw.name} is already max Level 3!`;
+return;
+}
+const upgCost=Math.round(tw.baseCost*(0.75*tw.level));
+if(tdCoins<upgCost){
+document.getElementById("tdStatus").textContent=`Need ${upgCost}c to upgrade ${tw.name} to Lv.${tw.level+1}.`;
+return;
+}
+tdCoins-=upgCost;
+tw.invested+=upgCost;
+tw.level+=1;
+tw.dmg=Math.round(tw.dmg*1.42);
+tw.range+=14;
+if(tw.burnDps)tw.burnDps=Math.round(tw.burnDps*1.35);
+playTone(580+tw.level*110,0.1,"sine",0.07);
+document.getElementById("tdStatus").textContent=`Upgraded ${tw.name} to Lv.${tw.level}!`;
+updateTDHud();
+return;
+}
+
+if(tdPathSet.has(`${cell.c},${cell.r}`)){
+document.getElementById("tdStatus").textContent="Can't build on the path—place on open tiles!";
+return;
+}
+const spec=TOWER_SPECS[tdSelectedTool];
+if(tdCoins<spec.cost){
+document.getElementById("tdStatus").textContent=`Not enough coins for ${spec.name} (${spec.cost}c).`;
+return;
+}
+const pos=cellCenter(cell.c,cell.r);
+tdCoins-=spec.cost;
+tdTowers.push({
+c:cell.c,r:cell.r,x:pos.x,y:pos.y,
+type:tdSelectedTool,name:spec.name,emoji:spec.emoji,color:spec.color,
+baseCost:spec.cost,invested:spec.cost,level:1,
+range:spec.range,cooldown:spec.cooldown,fireTimer:0,
+dmg:spec.dmg,slow:spec.slow||0,splash:spec.splash||0,
+chain:spec.chain||0,burnDps:spec.burnDps||0
+});
+playTone(460,0.08,"sine",0.06);
+document.getElementById("tdStatus").textContent=`Placed ${spec.name}!`;
+updateTDHud();
+});
+
+function spawnTDExplosion(x,y,color,count=10){
+for(let i=0;i<count;i++){
+const ang=(Math.PI*2*i)/count+Math.random()*0.4;
+const spd=40+Math.random()*90;
+tdParticles.push({x,y,vx:Math.cos(ang)*spd,vy:Math.sin(ang)*spd,life:0.35,maxLife:0.35,color});
+}
+}
+
+function updateTD(dt){
+if(tdLives<=0)return;
+if(tdWaveActive){
+if(tdSpawnQueue.length>0){
+tdSpawnTimer-=dt;
+if(tdSpawnTimer<=0){
+spawnTDEnemy(tdSpawnQueue.shift());
+tdSpawnTimer=Math.max(0.42,0.92-tdWave*0.05);
+}
+}else if(tdEnemies.length===0){
+tdWaveActive=false;
+tdCoins+=22+tdWave*4;
+tdScore+=75*tdWave;
+if(tdWave>=8){
+tdScore+=250;
+document.getElementById("tdStatus").textContent="🏆 Victory! All 8 waves defeated!";
+document.getElementById("tdWaveBtn").disabled=true;
+}else{
+tdWave+=1;
+document.getElementById("tdWaveBtn").disabled=false;
+document.getElementById("tdStatus").textContent=`Wave clear! Bonus coins awarded. Ready for Wave ${tdWave}.`;
+}
+updateTDHud();
+}
+}
+
+for(let i=tdEnemies.length-1;i>=0;i--){
+const e=tdEnemies[i];
+if(e.slowTimer>0){e.slowTimer-=dt;e.speed=e.baseSpeed*(1-0.42);}else{e.speed=e.baseSpeed;}
+if(e.burnTimer>0){
+e.burnTimer-=dt;
+e.hp-=e.burnDps*dt;
+if(Math.random()<0.25)tdParticles.push({x:e.x+(Math.random()-0.5)*10,y:e.y-6,vx:0,vy:-28,life:0.25,maxLife:0.25,color:"#ff7b54"});
+}
+if(e.hp<=0){
+tdCoins+=e.reward;
+tdScore+=e.reward*5;
+spawnTDExplosion(e.x,e.y,e.color,10);
+if(e.splits&&e.wpIndex<tdPathCells.length){
+for(let s=0;s<2;s++){
+tdEnemies.push({
+x:e.x+(s===0?-8:8),y:e.y,wpIndex:e.wpIndex,
+hp:26*(1+(tdWave-1)*0.18),maxHp:26*(1+(tdWave-1)*0.18),
+baseSpeed:e.baseSpeed*1.15,speed:e.baseSpeed*1.15,
+reward:6,radius:9,color:"#63d2ff",slowTimer:0,burnTimer:0,burnDps:0,splits:false
+});
+}
+}
+tdEnemies.splice(i,1);
+updateTDHud();
+continue;
+}
+if(e.wpIndex>=tdPathCells.length){
+tdLives-=e.radius>20?3:1;
+tdEnemies.splice(i,1);
+playTone(170,0.16,"sawtooth",0.07);
+if(tdLives<=0){
+tdLives=0;
+tdWaveActive=false;
+document.getElementById("tdStatus").textContent="💥 Base overrun! Click Reset to try again.";
+}
+updateTDHud();
+continue;
+}
+const wp=cellCenter(tdPathCells[e.wpIndex][0],tdPathCells[e.wpIndex][1]);
+const dx=wp.x-e.x,dy=wp.y-e.y;
+const dist=Math.hypot(dx,dy);
+const step=e.speed*dt;
+if(dist<=step){
+e.x=wp.x;e.y=wp.y;e.wpIndex++;
+}else{
+e.x+=(dx/dist)*step;e.y+=(dy/dist)*step;
+}
+}
+
+for(const tw of tdTowers){
+tw.fireTimer-=dt;
+if(tw.fireTimer>0)continue;
+let target=null,bestProgress=-1;
+for(const e of tdEnemies){
+const d=Math.hypot(e.x-tw.x,e.y-tw.y);
+if(d<=tw.range&&e.wpIndex>bestProgress){
+bestProgress=e.wpIndex;
+target=e;
+}
+}
+if(target){
+tw.fireTimer=tw.cooldown;
+tdProjectiles.push({
+x:tw.x,y:tw.y,target,speed:390,
+dmg:tw.dmg,color:tw.color,
+slow:tw.slow,splash:tw.splash,chain:tw.chain,burnDps:tw.burnDps
+});
+}
+}
+
+for(let i=tdProjectiles.length-1;i>=0;i--){
+const p=tdProjectiles[i];
+if(!p.target||p.target.hp<=0){tdProjectiles.splice(i,1);continue;}
+const dx=p.target.x-p.x,dy=p.target.y-p.y;
+const dist=Math.hypot(dx,dy);
+const step=p.speed*dt;
+if(dist<=step+p.target.radius){
+p.target.hp-=p.dmg;
+if(p.slow>0)p.target.slowTimer=1.7;
+if(p.burnDps>0){p.target.burnTimer=2.2;p.target.burnDps=Math.max(p.target.burnDps,p.burnDps);}
+if(p.splash>0){
+spawnTDExplosion(p.target.x,p.target.y,p.color,12);
+for(const other of tdEnemies){
+if(other!==p.target&&Math.hypot(other.x-p.target.x,other.y-p.target.y)<=p.splash){
+other.hp-=p.dmg*0.55;
+}
+}
+}
+if(p.chain>0){
+let jumps=p.chain;
+for(const other of tdEnemies){
+if(other!==p.target&&other.hp>0&&Math.hypot(other.x-p.target.x,other.y-p.target.y)<=110){
+other.hp-=p.dmg*0.5;
+jumps--;
+if(jumps<=0)break;
+}
+}
+}
+tdProjectiles.splice(i,1);
+}else{
+p.x+=(dx/dist)*step;p.y+=(dy/dist)*step;
+}
+}
+
+for(let i=tdParticles.length-1;i>=0;i--){
+const pt=tdParticles[i];
+pt.life-=dt;
+pt.x+=pt.vx*dt;pt.y+=pt.vy*dt;
+if(pt.life<=0)tdParticles.splice(i,1);
+}
+}
+
+function drawTD(){
+tdCtx.clearRect(0,0,tdCanvas.width,tdCanvas.height);
+tdCtx.fillStyle="#16142b";
+tdCtx.fillRect(0,0,tdCanvas.width,tdCanvas.height);
+
+for(let r=0;r<TD_GRID_H;r++){
+for(let c=0;c<TD_GRID_W;c++){
+const x=TD_OFFSET_X+c*TD_TILE,y=TD_OFFSET_Y+r*TD_TILE;
+const isPath=tdPathSet.has(`${c},${r}`);
+tdCtx.fillStyle=isPath?"#2c264a":"#1f1c38";
+tdCtx.fillRect(x+1,y+1,TD_TILE-2,TD_TILE-2);
+if(tdHoverCell&&tdHoverCell.c===c&&tdHoverCell.r===r){
+tdCtx.strokeStyle=tdSelectedTool==="sell"?"#e84d65":"#ffffff88";
+tdCtx.lineWidth=2;
+tdCtx.strokeRect(x+2,y+2,TD_TILE-4,TD_TILE-4);
+}
+}
+}
+
+for(const tw of tdTowers){
+tdCtx.fillStyle=tw.color;
+tdCtx.beginPath();
+tdCtx.arc(tw.x,tw.y,17,0,Math.PI*2);
+tdCtx.fill();
+tdCtx.font="16px Arial";
+tdCtx.textAlign="center";
+tdCtx.textBaseline="middle";
+tdCtx.fillText(tw.emoji,tw.x,tw.y+1);
+if(tw.level>1){
+tdCtx.fillStyle="#fff";
+tdCtx.font="bold 11px Arial";
+tdCtx.fillText("L"+tw.level,tw.x,tw.y-22);
+}
+}
+
+for(const e of tdEnemies){
+tdCtx.fillStyle=e.slowTimer>0?"#63d2ff":e.color;
+tdCtx.beginPath();
+tdCtx.arc(e.x,e.y,e.radius,0,Math.PI*2);
+tdCtx.fill();
+const bw=e.radius*2,bh=4;
+tdCtx.fillStyle="#0008";
+tdCtx.fillRect(e.x-bw/2,e.y-e.radius-9,bw,bh);
+tdCtx.fillStyle="#26a879";
+tdCtx.fillRect(e.x-bw/2,e.y-e.radius-9,bw*Math.max(0,e.hp/e.maxHp),bh);
+}
+
+for(const p of tdProjectiles){
+tdCtx.fillStyle=p.color;
+tdCtx.beginPath();
+tdCtx.arc(p.x,p.y,5,0,Math.PI*2);
+tdCtx.fill();
+}
+
+for(const pt of tdParticles){
+tdCtx.globalAlpha=Math.max(0,pt.life/pt.maxLife);
+tdCtx.fillStyle=pt.color;
+tdCtx.fillRect(pt.x-3,pt.y-3,6,6);
+}
+tdCtx.globalAlpha=1;
+}
+
+/* ---------- 2) PULSE DASH (GEOMETRY DASH) ---------- */
+const gdCanvas=document.getElementById("gdCanvas");
+const gdCtx=gdCanvas.getContext("2d");
+const GD_GROUND_Y=295,GD_SIZE=28;
+const gdLevels=[
+{name:"Neon Circuit",speed:310,length:4200,accent:"#7655e9",
+spikes:[520,980,1012,1520,2060,2540,2572,3120,3580],
+blocks:[{x:740,y:GD_GROUND_Y-34,w:90,h:34},{x:1760,y:GD_GROUND_Y-38,w:110,h:38},{x:2820,y:GD_GROUND_Y-42,w:120,h:42}],
+pads:[{x:1260,y:GD_GROUND_Y-8},{x:2320,y:GD_GROUND_Y-8},{x:3340,y:GD_GROUND_Y-8}]},
+{name:"Sky Spire",speed:345,length:4800,accent:"#2196c9",
+spikes:[480,860,892,1340,1820,1852,2380,2890,3360,3392,3920,4320],
+blocks:[{x:640,y:GD_GROUND_Y-40,w:95,h:40},{x:1560,y:GD_GROUND_Y-68,w:120,h:28},{x:2620,y:GD_GROUND_Y-44,w:105,h:44},{x:3660,y:GD_GROUND_Y-72,w:125,h:28}],
+pads:[{x:1120,y:GD_GROUND_Y-8},{x:2100,y:GD_GROUND_Y-8},{x:3120,y:GD_GROUND_Y-8},{x:4120,y:GD_GROUND_Y-8}]},
+{name:"Hyper Core",speed:380,length:5400,accent:"#ed65a2",
+spikes:[460,820,852,1260,1292,1740,2240,2272,2760,3220,3680,3712,4220,4680],
+blocks:[{x:620,y:GD_GROUND_Y-44,w:90,h:44},{x:1480,y:GD_GROUND_Y-76,w:110,h:28},{x:2520,y:GD_GROUND_Y-48,w:100,h:48},{x:3460,y:GD_GROUND_Y-78,w:115,h:28},{x:4440,y:GD_GROUND_Y-44,w:105,h:44}],
+pads:[{x:1040,y:GD_GROUND_Y-8},{x:1980,y:GD_GROUND_Y-8},{x:2980,y:GD_GROUND_Y-8},{x:3960,y:GD_GROUND_Y-8},{x:4920,y:GD_GROUND_Y-8}]}
+];
+let gdLevelIdx=0,gdAttempts=1,gdJumpHeld=false;
+let gdPlayer={x:120,y:GD_GROUND_Y-GD_SIZE,vy:0,onGround:true,rot:0};
+let gdScroll=0,gdWon=false,gdDead=false;
+let gdBests=loadArcadeRecords().gdBests||{};
+
+function updateGDLabels(){
+document.getElementById("gdAttempts").textContent=gdAttempts;
+const best=gdBests[gdLevelIdx]||0;
+document.getElementById("gdBest").textContent=best+"%";
+}
+
+function setGDLevel(idx,silent=false){
+gdLevelIdx=idx;
+[0,1,2].forEach(i=>document.getElementById("lvl"+i).classList.toggle("selected",i===idx));
+gdAttempts=1;
+restartGD(false);
+updateGDLabels();
+if(!silent)document.getElementById("gdStatus").textContent=`Loaded ${gdLevels[idx].name}—good luck!`;
+}
+
+function restartGD(countAttempt=true){
+if(countAttempt)gdAttempts++;
+gdScroll=0;
+gdWon=false;
+gdDead=false;
+gdPlayer={x:120,y:GD_GROUND_Y-GD_SIZE,vy:0,onGround:true,rot:0};
+document.getElementById("gdProgress").textContent="0%";
+updateGDLabels();
+}
+
+function jumpGD(){
+if(gdDead||gdWon)return;
+if(gdPlayer.onGround){
+gdPlayer.vy=-520;
+gdPlayer.onGround=false;
+playTone(520,0.07,"square",0.04);
+}
+}
+
+gdCanvas.addEventListener("pointerdown",()=>{
+gdJumpHeld=true;
+jumpGD();
+});
+window.addEventListener("pointerup",()=>{
+gdJumpHeld=false;
+});
+
+function updateGD(dt){
+if(gdDead||gdWon)return;
+const lvl=gdLevels[gdLevelIdx];
+gdScroll+=lvl.speed*dt;
+const pct=Math.min(100,Math.floor((gdScroll/lvl.length)*100));
+document.getElementById("gdProgress").textContent=pct+"%";
+if(pct>(gdBests[gdLevelIdx]||0)){
+gdBests[gdLevelIdx]=pct;
+const rec=loadArcadeRecords();
+rec.gdBests=gdBests;
+saveArcadeRecords(rec);
+updateGDLabels();
+}
+
+if(gdJumpHeld&&gdPlayer.onGround)jumpGD();
+
+const prevBottom=gdPlayer.y+GD_SIZE;
+gdPlayer.vy+=1480*dt;
+gdPlayer.y+=gdPlayer.vy*dt;
+gdPlayer.onGround=false;
+
+for(const b of lvl.blocks){
+const bx=b.x-gdScroll;
+if(gdPlayer.x+GD_SIZE>bx+4&&gdPlayer.x<bx+b.w-4){
+if(gdPlayer.vy>=0&&prevBottom<=b.y+10&&gdPlayer.y+GD_SIZE>=b.y){
+gdPlayer.y=b.y-GD_SIZE;
+gdPlayer.vy=0;
+gdPlayer.onGround=true;
+}
+}
+}
+
+if(gdPlayer.y+GD_SIZE>=GD_GROUND_Y){
+gdPlayer.y=GD_GROUND_Y-GD_SIZE;
+gdPlayer.vy=0;
+gdPlayer.onGround=true;
+}
+
+if(!gdPlayer.onGround){
+gdPlayer.rot+=7.5*dt;
+}else{
+gdPlayer.rot=Math.round(gdPlayer.rot/(Math.PI/2))*(Math.PI/2);
+}
+
+for(const pad of lvl.pads){
+const px=pad.x-gdScroll;
+if(Math.abs((gdPlayer.x+GD_SIZE/2)-(px+14))<22&&gdPlayer.y+GD_SIZE>=pad.y-8&&gdPlayer.y+GD_SIZE<=pad.y+16){
+gdPlayer.vy=-710;
+gdPlayer.onGround=false;
+playTone(740,0.1,"triangle",0.06);
+}
+}
+
+for(const sx of lvl.spikes){
+const tipX=sx-gdScroll+12;
+const tipY=GD_GROUND_Y-24;
+const cx=gdPlayer.x+GD_SIZE/2,cy=gdPlayer.y+GD_SIZE/2;
+if(Math.hypot(cx-tipX,cy-tipY)<14){
+gdDead=true;
+playTone(150,0.18,"sawtooth",0.07);
+document.getElementById("gdStatus").textContent="💥 Hit a spike! Press Jump / Restart or Space to retry.";
+setTimeout(()=>{if(gdDead)restartGD(true);},650);
+return;
+}
+}
+
+if(gdScroll>=lvl.length){
+gdWon=true;
+gdBests[gdLevelIdx]=100;
+const rec=loadArcadeRecords();
+rec.gdBests=gdBests;
+saveArcadeRecords(rec);
+updateGDLabels();
+playTone(660,0.16,"sine",0.07);
+document.getElementById("gdStatus").textContent=`🎉 ${lvl.name} cleared at 100%!`;
+}
+}
+
+function drawGD(){
+const lvl=gdLevels[gdLevelIdx];
+gdCtx.clearRect(0,0,gdCanvas.width,gdCanvas.height);
+gdCtx.fillStyle="#16142b";
+gdCtx.fillRect(0,0,gdCanvas.width,gdCanvas.height);
+
+gdCtx.fillStyle="#242042";
+gdCtx.fillRect(0,GD_GROUND_Y,gdCanvas.width,gdCanvas.height-GD_GROUND_Y);
+gdCtx.strokeStyle=lvl.accent;
+gdCtx.lineWidth=3;
+gdCtx.beginPath();
+gdCtx.moveTo(0,GD_GROUND_Y);
+gdCtx.lineTo(gdCanvas.width,GD_GROUND_Y);
+gdCtx.stroke();
+
+for(const b of lvl.blocks){
+const bx=b.x-gdScroll;
+if(bx+b.w<-40||bx>gdCanvas.width+40)continue;
+gdCtx.fillStyle="#352f63";
+gdCtx.fillRect(bx,b.y,b.w,b.h);
+gdCtx.strokeStyle=lvl.accent;
+gdCtx.strokeRect(bx,b.y,b.w,b.h);
+}
+
+for(const pad of lvl.pads){
+const px=pad.x-gdScroll;
+if(px<-40||px>gdCanvas.width+40)continue;
+gdCtx.fillStyle="#f5c518";
+gdCtx.fillRect(px,pad.y-6,28,8);
+}
+
+for(const sx of lvl.spikes){
+const x=sx-gdScroll;
+if(x<-40||x>gdCanvas.width+40)continue;
+gdCtx.fillStyle="#e84d65";
+gdCtx.beginPath();
+gdCtx.moveTo(x,GD_GROUND_Y);
+gdCtx.lineTo(x+12,GD_GROUND_Y-24);
+gdCtx.lineTo(x+24,GD_GROUND_Y);
+gdCtx.closePath();
+gdCtx.fill();
+}
+
+gdCtx.save();
+gdCtx.translate(gdPlayer.x+GD_SIZE/2,gdPlayer.y+GD_SIZE/2);
+gdCtx.rotate(gdPlayer.rot);
+gdCtx.fillStyle=lvl.accent;
+gdCtx.fillRect(-GD_SIZE/2,-GD_SIZE/2,GD_SIZE,GD_SIZE);
+gdCtx.fillStyle="#fff";
+gdCtx.fillRect(-6,-6,12,12);
+gdCtx.restore();
+}
+
+/* ---------- 3) BEAT DROP (RHYTHM TAPPER) ---------- */
+const bdCanvas=document.getElementById("bdCanvas");
+const bdCtx=bdCanvas.getContext("2d");
+let bdActive=false,bdSpeedMult=1,bdScore=0,bdCombo=0,bdHp=5,bdHits=0,bdTotal=0,bdSpawnTimer=0;
+let bdBestScore=loadArcadeRecords().bdBest||0;
+let bdTargets=[],bdPopups=[];
+document.getElementById("bdBest").textContent=bdBestScore;
+
+function setBDSpeed(m){
+bdSpeedMult=m;
+document.getElementById("bdSpeed1").classList.toggle("selected",m===1);
+document.getElementById("bdSpeed2").classList.toggle("selected",m!==1);
+}
+
+function resetBDGame(){
+bdActive=false;bdScore=0;bdCombo=0;bdHp=5;bdHits=0;bdTotal=0;bdSpawnTimer=0;
+bdTargets=[];bdPopups=[];
+document.getElementById("bdStartBtn").disabled=false;
+document.getElementById("bdStatus").textContent="Click/tap target circles right as the shrinking ring locks in!";
+updateBDHud();
+}
+
+function startBDGame(){
+resetBDGame();
+bdActive=true;
+bdSpawnTimer=0.25;
+document.getElementById("bdStartBtn").disabled=true;
+document.getElementById("bdStatus").textContent="Lock in on the shrinking rings!";
+}
+
+function updateBDHud(){
+document.getElementById("bdScore").textContent=bdScore;
+document.getElementById("bdCombo").textContent=bdCombo+"x";
+document.getElementById("bdHp").textContent=bdHp;
+const acc=bdTotal>0?Math.round((bdHits/bdTotal)*100):100;
+document.getElementById("bdAcc").textContent=acc+"%";
+if(bdScore>bdBestScore){
+bdBestScore=bdScore;
+const rec=loadArcadeRecords();
+rec.bdBest=bdBestScore;
+saveArcadeRecords(rec);
+}
+document.getElementById("bdBest").textContent=bdBestScore;
+}
+
+bdCanvas.addEventListener("click",(e)=>{
+if(!bdActive)return;
+const rect=bdCanvas.getBoundingClientRect();
+const x=(e.clientX-rect.left)*(bdCanvas.width/rect.width);
+const y=(e.clientY-rect.top)*(bdCanvas.height/rect.height);
+for(let i=bdTargets.length-1;i>=0;i--){
+const t=bdTargets[i];
+if(Math.hypot(x-t.x,y-t.y)<=t.radius+10){
+const diff=Math.abs(t.ringRadius-t.radius);
+bdTotal++;
+bdHits++;
+if(diff<=11){
+bdCombo++;
+bdScore+=300+Math.min(200,bdCombo*15);
+bdPopups.push({x:t.x,y:t.y-12,text:"PERFECT!",color:"#26a879",life:0.55});
+playTone(720,0.07,"sine",0.06);
+}else{
+bdCombo++;
+bdScore+=150+Math.min(120,bdCombo*10);
+bdPopups.push({x:t.x,y:t.y-12,text:"GOOD",color:"#2196c9",life:0.55});
+playTone(540,0.07,"triangle",0.05);
+}
+bdTargets.splice(i,1);
+updateBDHud();
+return;
+}
+}
+});
+
+function updateBD(dt){
+for(let i=bdPopups.length-1;i>=0;i--){
+bdPopups[i].life-=dt;
+bdPopups[i].y-=28*dt;
+if(bdPopups[i].life<=0)bdPopups.splice(i,1);
+}
+if(!bdActive)return;
+bdSpawnTimer-=dt*bdSpeedMult;
+if(bdSpawnTimer<=0){
+const pad=65;
+bdTargets.push({
+x:pad+Math.random()*(bdCanvas.width-pad*2),
+y:pad+Math.random()*(bdCanvas.height-pad*2),
+radius:26,ringRadius:74,shrinkSpeed:56*bdSpeedMult,
+color:["#7655e9","#ed65a2","#2196c9","#26a879"][Math.floor(Math.random()*4)]
+});
+bdSpawnTimer=0.78;
+}
+for(let i=bdTargets.length-1;i>=0;i--){
+const t=bdTargets[i];
+t.ringRadius-=t.shrinkSpeed*dt;
+if(t.ringRadius<t.radius-14){
+bdTotal++;
+bdCombo=0;
+bdHp--;
+bdPopups.push({x:t.x,y:t.y-12,text:"MISS",color:"#e84d65",life:0.55});
+playTone(180,0.12,"sawtooth",0.06);
+bdTargets.splice(i,1);
+updateBDHud();
+if(bdHp<=0){
+bdActive=false;
+document.getElementById("bdStartBtn").disabled=false;
+document.getElementById("bdStatus").textContent="Shield depleted! Hit Start Session to play again.";
+}
+}
+}
+}
+
+function drawBD(){
+bdCtx.clearRect(0,0,bdCanvas.width,bdCanvas.height);
+bdCtx.fillStyle="#16142b";
+bdCtx.fillRect(0,0,bdCanvas.width,bdCanvas.height);
+for(const t of bdTargets){
+bdCtx.strokeStyle="#ffffff66";
+bdCtx.lineWidth=2.5;
+bdCtx.beginPath();
+bdCtx.arc(t.x,t.y,Math.max(4,t.ringRadius),0,Math.PI*2);
+bdCtx.stroke();
+
+bdCtx.fillStyle=t.color;
+bdCtx.beginPath();
+bdCtx.arc(t.x,t.y,t.radius,0,Math.PI*2);
+bdCtx.fill();
+}
+for(const p of bdPopups){
+bdCtx.fillStyle=p.color;
+bdCtx.font="bold 14px Arial";
+bdCtx.textAlign="center";
+bdCtx.fillText(p.text,p.x,p.y);
+}
+}
+
+/* ---------- 4) NEON LANES (LANE RHYTHM) ---------- */
+const nlCanvas=document.getElementById("nlCanvas");
+const nlCtx=nlCanvas.getContext("2d");
+const NL_LANES=4,NL_HIT_Y=325,NL_LANE_W=140,NL_START_X=160;
+const NL_KEYS=["KeyA","KeyS","KeyD","KeyF"],NL_ALT_KEYS=["Digit1","Digit2","Digit3","Digit4"];
+const NL_COLORS=["#7655e9","#ed65a2","#2196c9","#26a879"];
+let nlActive=false,nlDiff=1,nlScore=0,nlStreak=0,nlOverdrive=0,nlOverdriveTimer=0,nlHp=5,nlSpawnTimer=0;
+let nlBestScore=loadArcadeRecords().nlBest||0;
+let nlNotes=[],nlFlashes=[0,0,0,0];
+document.getElementById("nlBest").textContent=nlBestScore;
+
+function setNLDiff(d){
+nlDiff=d;
+document.getElementById("nlDiff1").classList.toggle("selected",d===1);
+document.getElementById("nlDiff2").classList.toggle("selected",d!==1);
+}
+
+function resetNLGame(){
+nlActive=false;nlScore=0;nlStreak=0;nlOverdrive=0;nlOverdriveTimer=0;nlHp=5;nlSpawnTimer=0;
+nlNotes=[];nlFlashes=[0,0,0,0];
+document.getElementById("nlStartBtn").disabled=false;
+document.getElementById("nlOdBtn").disabled=true;
+document.getElementById("nlStatus").textContent="Press A, S, D, F (or 1–4 / click lanes) on the hit line!";
+updateNLHud();
+}
+
+function startNLGame(){
+resetNLGame();
+nlActive=true;
+nlSpawnTimer=0.2;
+document.getElementById("nlStartBtn").disabled=true;
+document.getElementById("nlStatus").textContent="Hit incoming notes on the glowing line!";
+}
+
+function triggerNLOverdrive(){
+if(nlOverdrive<100||nlOverdriveTimer>0)return;
+nlOverdrive=0;
+nlOverdriveTimer=6.0;
+document.getElementById("nlOdBtn").disabled=true;
+playTone(880,0.16,"triangle",0.07);
+document.getElementById("nlStatus").textContent="⚡ OVERDRIVE ACTIVE! 2× points & miss protection!";
+}
+
+function updateNLHud(){
+document.getElementById("nlScore").textContent=nlScore;
+document.getElementById("nlStreak").textContent=nlStreak;
+document.getElementById("nlOverdrive").textContent=Math.min(100,nlOverdrive)+"%";
+document.getElementById("nlHp").textContent=nlHp;
+document.getElementById("nlOdBtn").disabled=!(nlOverdrive>=100&&nlOverdriveTimer<=0&&nlActive);
+if(nlScore>nlBestScore){
+nlBestScore=nlScore;
+const rec=loadArcadeRecords();
+rec.nlBest=nlBestScore;
+saveArcadeRecords(rec);
+}
+document.getElementById("nlBest").textContent=nlBestScore;
+}
+
+function hitNLLane(lane){
+if(!nlActive)return;
+nlFlashes[lane]=0.18;
+let bestIdx=-1,bestDist=42;
+for(let i=0;i<nlNotes.length;i++){
+const n=nlNotes[i];
+if(n.lane===lane){
+const d=Math.abs(n.y-NL_HIT_Y);
+if(d<bestDist){bestDist=d;bestIdx=i;}
+}
+}
+if(bestIdx!==-1){
+nlNotes.splice(bestIdx,1);
+nlStreak++;
+const mult=nlOverdriveTimer>0?2:1;
+nlScore+=(100+Math.min(150,nlStreak*8))*mult;
+if(nlOverdriveTimer<=0)nlOverdrive=Math.min(100,nlOverdrive+12);
+playTone(440+lane*90,0.06,"sine",0.05);
+updateNLHud();
+}
+}
+
+document.addEventListener("keydown",(e)=>{
+if(activeGame!=="nl"||!document.getElementById("gameHub").classList.contains("unlocked"))return;
+let lane=NL_KEYS.indexOf(e.code);
+if(lane===-1)lane=NL_ALT_KEYS.indexOf(e.code);
+if(lane!==-1&&!e.repeat){
+e.preventDefault();
+hitNLLane(lane);
+}
+});
+
+nlCanvas.addEventListener("click",(e)=>{
+if(!nlActive)return;
+const rect=nlCanvas.getBoundingClientRect();
+const x=(e.clientX-rect.left)*(nlCanvas.width/rect.width);
+const lane=Math.floor((x-NL_START_X)/NL_LANE_W);
+if(lane>=0&&lane<NL_LANES)hitNLLane(lane);
+});
+
+function updateNL(dt){
+for(let i=0;i<4;i++)if(nlFlashes[i]>0)nlFlashes[i]=Math.max(0,nlFlashes[i]-dt);
+if(nlOverdriveTimer>0){
+nlOverdriveTimer=Math.max(0,nlOverdriveTimer-dt);
+if(nlOverdriveTimer===0)document.getElementById("nlStatus").textContent="Overdrive ended—keep the streak rolling!";
+}
+if(!nlActive)return;
+nlSpawnTimer-=dt*nlDiff;
+if(nlSpawnTimer<=0){
+nlNotes.push({lane:Math.floor(Math.random()*NL_LANES),y:-20,speed:260*nlDiff});
+nlSpawnTimer=0.52;
+}
+for(let i=nlNotes.length-1;i>=0;i--){
+const n=nlNotes[i];
+n.y+=n.speed*dt;
+if(n.y>NL_HIT_Y+36){
+nlNotes.splice(i,1);
+nlStreak=0;
+if(nlOverdriveTimer<=0){
+nlHp--;
+playTone(170,0.12,"sawtooth",0.06);
+if(nlHp<=0){
+nlActive=false;
+document.getElementById("nlStartBtn").disabled=false;
+document.getElementById("nlStatus").textContent="Out of hearts! Hit Start Track to try again.";
+}
+}
+updateNLHud();
+}
+}
+}
+
+function drawNL(){
+nlCtx.clearRect(0,0,nlCanvas.width,nlCanvas.height);
+nlCtx.fillStyle="#16142b";
+nlCtx.fillRect(0,0,nlCanvas.width,nlCanvas.height);
+const labels=["A","S","D","F"];
+for(let i=0;i<NL_LANES;i++){
+const x=NL_START_X+i*NL_LANE_W;
+nlCtx.fillStyle=nlFlashes[i]>0?"#ffffff22":"#1f1c38";
+nlCtx.fillRect(x+2,0,NL_LANE_W-4,nlCanvas.height);
+nlCtx.strokeStyle="#ffffff18";
+nlCtx.strokeRect(x+2,0,NL_LANE_W-4,nlCanvas.height);
+nlCtx.fillStyle="#ffffff66";
+nlCtx.font="bold 15px Arial";
+nlCtx.textAlign="center";
+nlCtx.fillText(labels[i],x+NL_LANE_W/2,NL_HIT_Y+36);
+}
+nlCtx.strokeStyle=nlOverdriveTimer>0?"#f5c518":"#7655e9";
+nlCtx.lineWidth=4;
+nlCtx.beginPath();
+nlCtx.moveTo(NL_START_X,NL_HIT_Y);
+nlCtx.lineTo(NL_START_X+NL_LANES*NL_LANE_W,NL_HIT_Y);
+nlCtx.stroke();
+
+for(const n of nlNotes){
+const x=NL_START_X+n.lane*NL_LANE_W+NL_LANE_W/2;
+nlCtx.fillStyle=NL_COLORS[n.lane];
+nlCtx.beginPath();
+nlCtx.arc(x,n.y,18,0,Math.PI*2);
+nlCtx.fill();
+}
+}
+
+/* ---------- 5) SWARM SURVIVOR (BULLET-HEAVEN) ---------- */
+const ssCanvas=document.getElementById("ssCanvas");
+const ssCtx=ssCanvas.getContext("2d");
+let ssActive=false,ssKills=0,ssLevel=1,ssXp=0,ssXpToNext=5,ssTime=0,ssHp=100,ssSpawnTimer=0,ssFireTimer=0;
+let ssFireInterval=0.45,ssMultishot=1,ssPendingUpgrades=0;
+let ssBestTime=loadArcadeRecords().ssBest||0;
+let ssPlayer={x:440,y:205,r:14,speed:215};
+let ssKeys={},ssPointerActive=false,ssPointerTarget=null;
+let ssEnemies=[],ssBullets=[],ssGems=[];
+document.getElementById("ssBest").textContent=ssBestTime+"s";
+
+function syncSSUpgradeButtons(){
+const canPick=ssPendingUpgrades>0&&ssActive;
+document.getElementById("ssUp1").disabled=!canPick;
+document.getElementById("ssUp2").disabled=!canPick;
+document.getElementById("ssUp3").disabled=!canPick;
+}
+
+function applySSUpgrade(kind){
+if(ssPendingUpgrades<=0)return;
+ssPendingUpgrades--;
+if(kind==="rate")ssFireInterval=Math.max(0.14,ssFireInterval*0.78);
+if(kind==="multishot")ssMultishot=Math.min(5,ssMultishot+1);
+if(kind==="heal")ssHp=Math.min(100,ssHp+40);
+playTone(660,0.1,"sine",0.06);
+document.getElementById("ssHp").textContent=Math.round(ssHp);
+document.getElementById("ssStatus").textContent=ssPendingUpgrades>0
+?`Pick another upgrade (${ssPendingUpgrades} left)!`
+:"Upgrade applied! Keep dodging and blasting!";
+syncSSUpgradeButtons();
+}
+
+function resetSSGame(){
+ssActive=false;ssKills=0;ssLevel=1;ssXp=0;ssXpToNext=5;ssTime=0;ssHp=100;
+ssSpawnTimer=0;ssFireTimer=0;ssFireInterval=0.45;ssMultishot=1;ssPendingUpgrades=0;
+ssPlayer={x:ssCanvas.width/2,y:ssCanvas.height/2,r:14,speed:215};
+ssEnemies=[];ssBullets=[];ssGems=[];
+document.getElementById("ssStartBtn").disabled=false;
+document.getElementById("ssStatus").textContent="Move with WASD / Arrows or drag on canvas—weapons auto-fire!";
+updateSSHud();
+syncSSUpgradeButtons();
+}
+
+function startSSGame(){
+resetSSGame();
+ssActive=true;
+ssSpawnTimer=0.2;
+document.getElementById("ssStartBtn").disabled=true;
+document.getElementById("ssStatus").textContent="Survive the swarm and collect XP gems!";
+}
+
+function updateSSHud(){
+document.getElementById("ssKills").textContent=ssKills;
+document.getElementById("ssLevel").textContent=ssLevel;
+const sec=Math.floor(ssTime);
+document.getElementById("ssTime").textContent=sec+"s";
+document.getElementById("ssHp").textContent=Math.max(0,Math.round(ssHp));
+if(sec>ssBestTime){
+ssBestTime=sec;
+const rec=loadArcadeRecords();
+rec.ssBest=ssBestTime;
+saveArcadeRecords(rec);
+}
+document.getElementById("ssBest").textContent=ssBestTime+"s";
+}
+
+document.addEventListener("keydown",(e)=>{
+if(activeGame==="ss")ssKeys[e.code]=true;
+});
+document.addEventListener("keyup",(e)=>{
+if(activeGame==="ss")ssKeys[e.code]=false;
+});
+
+function setSSPointer(e){
+const rect=ssCanvas.getBoundingClientRect();
+ssPointerTarget={
+x:(e.clientX-rect.left)*(ssCanvas.width/rect.width),
+y:(e.clientY-rect.top)*(ssCanvas.height/rect.height)
+};
+}
+ssCanvas.addEventListener("pointerdown",(e)=>{ssPointerActive=true;setSSPointer(e);});
+ssCanvas.addEventListener("pointermove",(e)=>{if(ssPointerActive)setSSPointer(e);});
+window.addEventListener("pointerup",()=>{ssPointerActive=false;});
+
+function updateSS(dt){
+if(!ssActive)return;
+ssTime+=dt;
+let mx=0,my=0;
+if(ssKeys["KeyA"]||ssKeys["ArrowLeft"])mx-=1;
+if(ssKeys["KeyD"]||ssKeys["ArrowRight"])mx+=1;
+if(ssKeys["KeyW"]||ssKeys["ArrowUp"])my-=1;
+if(ssKeys["KeyS"]||ssKeys["ArrowDown"])my+=1;
+if(mx!==0||my!==0){
+const len=Math.hypot(mx,my);
+ssPlayer.x+=(mx/len)*ssPlayer.speed*dt;
+ssPlayer.y+=(my/len)*ssPlayer.speed*dt;
+}else if(ssPointerActive&&ssPointerTarget){
+const dx=ssPointerTarget.x-ssPlayer.x,dy=ssPointerTarget.y-ssPlayer.y;
+const d=Math.hypot(dx,dy);
+if(d>6){
+ssPlayer.x+=(dx/d)*ssPlayer.speed*dt;
+ssPlayer.y+=(dy/d)*ssPlayer.speed*dt;
+}
+}
+ssPlayer.x=Math.max(ssPlayer.r+6,Math.min(ssCanvas.width-ssPlayer.r-6,ssPlayer.x));
+ssPlayer.y=Math.max(ssPlayer.r+6,Math.min(ssCanvas.height-ssPlayer.r-6,ssPlayer.y));
+
+ssSpawnTimer-=dt;
+if(ssSpawnTimer<=0){
+const side=Math.floor(Math.random()*4);
+let ex=0,ey=0;
+if(side===0){ex=Math.random()*ssCanvas.width;ey=-12;}
+else if(side===1){ex=ssCanvas.width+12;ey=Math.random()*ssCanvas.height;}
+else if(side===2){ex=Math.random()*ssCanvas.width;ey=ssCanvas.height+12;}
+else{ex=-12;ey=Math.random()*ssCanvas.height;}
+const hp=24+ssTime*1.4;
+ssEnemies.push({x:ex,y:ey,r:12,hp,speed:72+Math.min(75,ssTime*1.6)});
+ssSpawnTimer=Math.max(0.24,0.85-ssTime*0.012);
+}
+
+ssFireTimer-=dt;
+if(ssFireTimer<=0&&ssEnemies.length>0){
+ssFireTimer=ssFireInterval;
+let nearest=ssEnemies[0],bestD=Infinity;
+for(const en of ssEnemies){
+const d=Math.hypot(en.x-ssPlayer.x,en.y-ssPlayer.y);
+if(d<bestD){bestD=d;nearest=en;}
+}
+const baseAng=Math.atan2(nearest.y-ssPlayer.y,nearest.x-ssPlayer.x);
+const spread=0.14;
+for(let m=0;m<ssMultishot;m++){
+const offset=(m-(ssMultishot-1)/2)*spread;
+const ang=baseAng+offset;
+ssBullets.push({x:ssPlayer.x,y:ssPlayer.y,vx:Math.cos(ang)*440,vy:Math.sin(ang)*440,dmg:18,life:1.1});
+}
+}
+
+for(let i=ssBullets.length-1;i>=0;i--){
+const b=ssBullets[i];
+b.life-=dt;
+b.x+=b.vx*dt;b.y+=b.vy*dt;
+if(b.life<=0){ssBullets.splice(i,1);continue;}
+let hit=false;
+for(let j=ssEnemies.length-1;j>=0;j--){
+const en=ssEnemies[j];
+if(Math.hypot(b.x-en.x,b.y-en.y)<=en.r+4){
+en.hp-=b.dmg;
+hit=true;
+if(en.hp<=0){
+ssKills++;
+ssGems.push({x:en.x,y:en.y});
+ssEnemies.splice(j,1);
+}
+break;
+}
+}
+if(hit)ssBullets.splice(i,1);
+}
+
+for(let i=ssGems.length-1;i>=0;i--){
+const g=ssGems[i];
+const dx=ssPlayer.x-g.x,dy=ssPlayer.y-g.y;
+const d=Math.hypot(dx,dy);
+if(d<110){g.x+=(dx/Math.max(1,d))*240*dt;g.y+=(dy/Math.max(1,d))*240*dt;}
+if(d<=ssPlayer.r+8){
+ssGems.splice(i,1);
+ssXp++;
+if(ssXp>=ssXpToNext){
+ssXp=0;
+ssXpToNext=Math.round(ssXpToNext*1.35)+2;
+ssLevel++;
+ssPendingUpgrades++;
+playTone(620,0.12,"triangle",0.06);
+document.getElementById("ssStatus").textContent=`⭐ Level ${ssLevel}! Click an upgrade button above!`;
+syncSSUpgradeButtons();
+}
+}
+}
+
+for(let i=ssEnemies.length-1;i>=0;i--){
+const en=ssEnemies[i];
+const dx=ssPlayer.x-en.x,dy=ssPlayer.y-en.y;
+const d=Math.max(1,Math.hypot(dx,dy));
+en.x+=(dx/d)*en.speed*dt;
+en.y+=(dy/d)*en.speed*dt;
+if(d<=ssPlayer.r+en.r){
+ssHp-=24*dt;
+if(ssHp<=0){
+ssHp=0;
+ssActive=false;
+syncSSUpgradeButtons();
+document.getElementById("ssStartBtn").disabled=false;
+document.getElementById("ssStatus").textContent=`💀 Overrun at ${Math.floor(ssTime)}s! Click Start Survival to retry.`;
+}
+}
+}
+updateSSHud();
+}
+
+function drawSS(){
+ssCtx.clearRect(0,0,ssCanvas.width,ssCanvas.height);
+ssCtx.fillStyle="#16142b";
+ssCtx.fillRect(0,0,ssCanvas.width,ssCanvas.height);
+
+for(const g of ssGems){
+ssCtx.fillStyle="#26a879";
+ssCtx.beginPath();
+ssCtx.arc(g.x,g.y,6,0,Math.PI*2);
+ssCtx.fill();
+}
+for(const b of ssBullets){
+ssCtx.fillStyle="#f5c518";
+ssCtx.beginPath();
+ssCtx.arc(b.x,b.y,4,0,Math.PI*2);
+ssCtx.fill();
+}
+for(const en of ssEnemies){
+ssCtx.fillStyle="#e84d65";
+ssCtx.beginPath();
+ssCtx.arc(en.x,en.y,en.r,0,Math.PI*2);
+ssCtx.fill();
+}
+ssCtx.fillStyle="#7655e9";
+ssCtx.beginPath();
+ssCtx.arc(ssPlayer.x,ssPlayer.y,ssPlayer.r,0,Math.PI*2);
+ssCtx.fill();
+ssCtx.strokeStyle="#fff";
+ssCtx.lineWidth=2;
+ssCtx.stroke();
+}
+
+/* ---------- 6) GRAVITY SHIFT (6 LEVELS, HARDER & FAIR) ---------- */
+const gsCanvas=document.getElementById("gsCanvas");
+const gsCtx=gsCanvas.getContext("2d");
+const GS_TOP=32,GS_BOTTOM=338,GS_PLAYER_SIZE=22;
+
+/*
+  Each level defines:
+  - name, accent
+  - spikes: {x, y, w, h, side: "floor"|"ceil"}
+  - movers: {x, y, w, h, axis: "x"|"y", range, speed, phase}
+  - lasers: {x, y, w, h, period, duty}  (pulses on/off cleanly so timing is readable)
+  - checkpoints: [x1, x2]
+  - goalX
+*/
+const gsLevels=[
+{
+name:"Sector Alpha",accent:"#7655e9",
+spikes:[
+{x:250,y:GS_BOTTOM-22,w:26,h:22,side:"floor"},
+{x:395,y:GS_TOP,w:26,h:22,side:"ceil"},
+{x:545,y:GS_BOTTOM-22,w:26,h:22,side:"floor"},
+{x:685,y:GS_TOP,w:26,h:22,side:"ceil"}
+],
+movers:[],lasers:[],checkpoints:[470],goalX:805
+},
+{
+name:"Core Vault",accent:"#2196c9",
+spikes:[
+{x:220,y:GS_BOTTOM-22,w:26,h:22,side:"floor"},
+{x:340,y:GS_TOP,w:26,h:22,side:"ceil"},
+{x:460,y:GS_BOTTOM-22,w:26,h:22,side:"floor"},
+{x:635,y:GS_TOP,w:26,h:22,side:"ceil"},
+{x:725,y:GS_BOTTOM-22,w:26,h:22,side:"floor"}
+],
+movers:[{x:550,y:175,w:22,h:22,axis:"y",range:62,speed:2.1,phase:0}],
+lasers:[],checkpoints:[510],goalX:810
+},
+{
+name:"Zero-G Spire",accent:"#ed65a2",
+spikes:[
+{x:210,y:GS_BOTTOM-22,w:26,h:22,side:"floor"},
+{x:315,y:GS_TOP,w:26,h:22,side:"ceil"},
+{x:420,y:GS_BOTTOM-22,w:26,h:22,side:"floor"},
+{x:615,y:GS_TOP,w:26,h:22,side:"ceil"},
+{x:715,y:GS_BOTTOM-22,w:26,h:22,side:"floor"}
+],
+movers:[
+{x:515,y:165,w:22,h:22,axis:"y",range:72,speed:2.5,phase:0.8}
+],
+lasers:[
+{x:370,y:GS_TOP+10,w:10,h:125,period:2.4,duty:0.42}
+],
+checkpoints:[475],goalX:815
+},
+{
+name:"Pulse Reactor",accent:"#ed8738",
+spikes:[
+{x:195,y:GS_BOTTOM-22,w:24,h:22,side:"floor"},
+{x:285,y:GS_TOP,w:24,h:22,side:"ceil"},
+{x:375,y:GS_BOTTOM-22,w:24,h:22,side:"floor"},
+{x:585,y:GS_TOP,w:24,h:22,side:"ceil"},
+{x:675,y:GS_BOTTOM-22,w:24,h:22,side:"floor"},
+{x:750,y:GS_TOP,w:24,h:22,side:"ceil"}
+],
+movers:[
+{x:475,y:170,w:22,h:22,axis:"y",range:78,speed:2.8,phase:0},
+{x:630,y:135,w:22,h:22,axis:"x",range:36,speed:2.3,phase:1.4}
+],
+lasers:[
+{x:330,y:GS_BOTTOM-135,w:10,h:125,period:2.2,duty:0.42}
+],
+checkpoints:[430],goalX:820
+},
+{
+name:"Chronos Rift",accent:"#26a879",
+spikes:[
+{x:185,y:GS_BOTTOM-22,w:24,h:22,side:"floor"},
+{x:268,y:GS_TOP,w:24,h:22,side:"ceil"},
+{x:352,y:GS_BOTTOM-22,w:24,h:22,side:"floor"},
+{x:560,y:GS_TOP,w:24,h:22,side:"ceil"},
+{x:642,y:GS_BOTTOM-22,w:24,h:22,side:"floor"},
+{x:726,y:GS_TOP,w:24,h:22,side:"ceil"}
+],
+movers:[
+{x:450,y:165,w:22,h:22,axis:"y",range:84,speed:3.1,phase:0.4},
+{x:685,y:215,w:22,h:22,axis:"y",range:76,speed:2.9,phase:2.0}
+],
+lasers:[
+{x:310,y:GS_TOP+10,w:10,h:132,period:2.0,duty:0.45},
+{x:515,y:GS_BOTTOM-142,w:10,h:132,period:2.0,duty:0.45}
+],
+checkpoints:[405],goalX:822
+},
+{
+name:"Event Horizon",accent:"#ff3b5c",
+spikes:[
+{x:175,y:GS_BOTTOM-22,w:24,h:22,side:"floor"},
+{x:252,y:GS_TOP,w:24,h:22,side:"ceil"},
+{x:330,y:GS_BOTTOM-22,w:24,h:22,side:"floor"},
+{x:545,y:GS_TOP,w:24,h:22,side:"ceil"},
+{x:622,y:GS_BOTTOM-22,w:24,h:22,side:"floor"},
+{x:700,y:GS_TOP,w:24,h:22,side:"ceil"},
+{x:762,y:GS_BOTTOM-22,w:22,h:22,side:"floor"}
+],
+movers:[
+{x:435,y:170,w:22,h:22,axis:"y",range:86,speed:3.3,phase:0},
+{x:585,y:120,w:22,h:22,axis:"x",range:42,speed:2.7,phase:1.1},
+{x:732,y:210,w:22,h:22,axis:"y",range:80,speed:3.2,phase:2.4}
+],
+lasers:[
+{x:292,y:GS_BOTTOM-136,w:10,h:126,period:1.9,duty:0.44},
+{x:495,y:GS_TOP+10,w:10,h:136,period:1.9,duty:0.44}
+],
+checkpoints:[385,660],goalX:825
+}
+];
+
+let gsLevelIdx=0,gsAttempts=1,gsTime=0,gsGravDir=1,gsWon=false,gsDead=false;
+let gsSpawnX=85,gsSpawnGrav=1;
+let gsPlayer={x:85,y:GS_BOTTOM-GS_PLAYER_SIZE,vy:0,vx:168};
+let gsActivatedCheckpoints=new Set();
+let gsKeys={};
+let gsBestTimes=loadArcadeRecords().gsBest||{};
+
+function formatTimeSec(t){
+return t.toFixed(1)+"s";
+}
+
+function updateGSBestUI(){
+const b=gsBestTimes[gsLevelIdx];
+document.getElementById("gsBest").textContent=typeof b==="number"?formatTimeSec(b):"—";
+}
+
+function updateGSGravLabel(){
+document.getElementById("gsGravLabel").textContent=gsGravDir===1?"DOWN ↓":"UP ↑";
+}
+
+function setGSLevel(idx,silent=false){
+gsLevelIdx=idx;
+for(let i=0;i<gsLevels.length;i++){
+document.getElementById("gsLvl"+i).classList.toggle("selected",i===idx);
+}
+gsAttempts=1;
+gsSpawnX=85;
+gsSpawnGrav=1;
+gsActivatedCheckpoints=new Set();
+restartGSRun(false);
+updateGSBestUI();
+if(!silent)document.getElementById("gsStatus").textContent=`Course ${idx+1}: ${gsLevels[idx].name}—flip wisely!`;
+}
+
+function restartGSRun(countAttempt=true){
+if(countAttempt)gsAttempts++;
+gsTime=0;
+gsWon=false;
+gsDead=false;
+gsGravDir=gsSpawnGrav;
+gsPlayer={
+x:gsSpawnX,
+y:gsGravDir===1?GS_BOTTOM-GS_PLAYER_SIZE:GS_TOP,
+vy:0,
+vx:168+gsLevelIdx*7
+};
+updateGSGravLabel();
+document.getElementById("gsTime").textContent="0.0s";
+document.getElementById("gsAttempts").textContent=gsAttempts;
+}
+
+function flipGSGravity(){
+if(gsDead||gsWon)return;
+gsGravDir*=-1;
+gsPlayer.vy=gsGravDir*140;
+updateGSGravLabel();
+playTone(gsGravDir===1?380:580,0.06,"sine",0.05);
+}
+
+gsCanvas.addEventListener("pointerdown",()=>{
+if(activeGame==="gs"&&document.getElementById("gameHub").classList.contains("unlocked")){
+flipGSGravity();
+}
+});
+
+document.addEventListener("keydown",(e)=>{
+if(activeGame==="gs")gsKeys[e.code]=true;
+});
+document.addEventListener("keyup",(e)=>{
+if(activeGame==="gs")gsKeys[e.code]=false;
+});
+
+function isLaserActive(laser,t){
+const phase=(t%laser.period)/laser.period;
+return phase<laser.duty;
+}
+
+function getMoverRect(m,t){
+const off=Math.sin(t*m.speed+m.phase)*m.range;
+return{
+x:m.axis==="x"?m.x+off:m.x,
+y:m.axis==="y"?m.y+off:m.y,
+w:m.w,h:m.h
+};
+}
+
+function rectsOverlap(a,b){
+return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
+}
+
+function triggerGSFail(reason){
+if(gsDead||gsWon)return;
+gsDead=true;
+playTone(155,0.18,"sawtooth",0.07);
+document.getElementById("gsStatus").textContent=`💥 ${reason} Respawning...`;
+setTimeout(()=>{
+if(activeGame==="gs")restartGSRun(true);
+},600);
+}
+
+function updateGS(dt){
+if(gsDead||gsWon)return;
+gsTime+=dt;
+document.getElementById("gsTime").textContent=formatTimeSec(gsTime);
+
+const lvl=gsLevels[gsLevelIdx];
+let nudge=0;
+if(gsKeys["ArrowLeft"]||gsKeys["KeyA"])nudge-=1;
+if(gsKeys["ArrowRight"]||gsKeys["KeyD"])nudge+=1;
+
+gsPlayer.x+=(gsPlayer.vx+nudge*95)*dt;
+gsPlayer.x=Math.max(30,Math.min(gsCanvas.width-35,gsPlayer.x));
+
+gsPlayer.vy+=gsGravDir*1550*dt;
+gsPlayer.y+=gsPlayer.vy*dt;
+
+if(gsPlayer.y+GS_PLAYER_SIZE>=GS_BOTTOM){
+gsPlayer.y=GS_BOTTOM-GS_PLAYER_SIZE;
+if(gsGravDir===1)gsPlayer.vy=0;
+}
+if(gsPlayer.y<=GS_TOP){
+gsPlayer.y=GS_TOP;
+if(gsGravDir===-1)gsPlayer.vy=0;
+}
+
+const pBox={x:gsPlayer.x+3,y:gsPlayer.y+3,w:GS_PLAYER_SIZE-6,h:GS_PLAYER_SIZE-6};
+
+for(const sp of lvl.spikes){
+const sBox={x:sp.x+4,y:sp.y+3,w:sp.w-8,h:sp.h-4};
+if(rectsOverlap(pBox,sBox)){
+triggerGSFail("Hit a spike!");
+return;
+}
+}
+
+for(const m of lvl.movers){
+const mBox=getMoverRect(m,gsTime);
+if(rectsOverlap(pBox,mBox)){
+triggerGSFail("Clipped a moving drone!");
+return;
+}
+}
+
+for(const lz of lvl.lasers){
+if(isLaserActive(lz,gsTime)&&rectsOverlap(pBox,lz)){
+triggerGSFail("Caught by a laser beam!");
+return;
+}
+}
+
+for(const cpX of lvl.checkpoints){
+if(!gsActivatedCheckpoints.has(cpX)&&gsPlayer.x+GS_PLAYER_SIZE>=cpX){
+gsActivatedCheckpoints.add(cpX);
+gsSpawnX=cpX;
+gsSpawnGrav=gsGravDir;
+playTone(640,0.09,"triangle",0.05);
+document.getElementById("gsStatus").textContent="🚩 Checkpoint saved!";
+}
+}
+
+if(gsPlayer.x+GS_PLAYER_SIZE>=lvl.goalX){
+gsWon=true;
+const prev=gsBestTimes[gsLevelIdx];
+if(typeof prev!=="number"||gsTime<prev){
+gsBestTimes[gsLevelIdx]=Number(gsTime.toFixed(1));
+const rec=loadArcadeRecords();
+rec.gsBest=gsBestTimes;
+saveArcadeRecords(rec);
+updateGSBestUI();
+}
+playTone(760,0.16,"sine",0.07);
+document.getElementById("gsStatus").textContent=`🏆 Course ${gsLevelIdx+1} (${lvl.name}) cleared in ${formatTimeSec(gsTime)}!`;
+}
+}
+
+function drawGS(){
+const lvl=gsLevels[gsLevelIdx];
+gsCtx.clearRect(0,0,gsCanvas.width,gsCanvas.height);
+gsCtx.fillStyle="#16142b";
+gsCtx.fillRect(0,0,gsCanvas.width,gsCanvas.height);
+
+gsCtx.fillStyle="#242042";
+gsCtx.fillRect(0,0,gsCanvas.width,GS_TOP);
+gsCtx.fillRect(0,GS_BOTTOM,gsCanvas.width,gsCanvas.height-GS_BOTTOM);
+
+gsCtx.strokeStyle=lvl.accent;
+gsCtx.lineWidth=3;
+gsCtx.beginPath();
+gsCtx.moveTo(0,GS_TOP);gsCtx.lineTo(gsCanvas.width,GS_TOP);
+gsCtx.moveTo(0,GS_BOTTOM);gsCtx.lineTo(gsCanvas.width,GS_BOTTOM);
+gsCtx.stroke();
+
+for(const cpX of lvl.checkpoints){
+const active=gsActivatedCheckpoints.has(cpX);
+gsCtx.strokeStyle=active?"#26a879":"#ffffff55";
+gsCtx.setLineDash([5,5]);
+gsCtx.beginPath();
+gsCtx.moveTo(cpX,GS_TOP);gsCtx.lineTo(cpX,GS_BOTTOM);
+gsCtx.stroke();
+gsCtx.setLineDash([]);
+}
+
+gsCtx.fillStyle="#26a879aa";
+gsCtx.fillRect(lvl.goalX,GS_TOP+10,22,GS_BOTTOM-GS_TOP-20);
+gsCtx.strokeStyle="#6ef7c2";
+gsCtx.strokeRect(lvl.goalX,GS_TOP+10,22,GS_BOTTOM-GS_TOP-20);
+
+for(const sp of lvl.spikes){
+gsCtx.fillStyle="#e84d65";
+gsCtx.beginPath();
+if(sp.side==="floor"){
+gsCtx.moveTo(sp.x,sp.y+sp.h);
+gsCtx.lineTo(sp.x+sp.w/2,sp.y);
+gsCtx.lineTo(sp.x+sp.w,sp.y+sp.h);
+}else{
+gsCtx.moveTo(sp.x,sp.y);
+gsCtx.lineTo(sp.x+sp.w/2,sp.y+sp.h);
+gsCtx.lineTo(sp.x+sp.w,sp.y);
+}
+gsCtx.closePath();
+gsCtx.fill();
+}
+
+for(const m of lvl.movers){
+const mBox=getMoverRect(m,gsTime);
+gsCtx.fillStyle="#ed8738";
+gsCtx.fillRect(mBox.x,mBox.y,mBox.w,mBox.h);
+gsCtx.strokeStyle="#fff";
+gsCtx.lineWidth=1.5;
+gsCtx.strokeRect(mBox.x,mBox.y,mBox.w,mBox.h);
+}
+
+for(const lz of lvl.lasers){
+const on=isLaserActive(lz,gsTime);
+gsCtx.fillStyle=on?"#ff3b5c":"#ff3b5c26";
+gsCtx.fillRect(lz.x,lz.y,lz.w,lz.h);
+}
+
+gsCtx.fillStyle=lvl.accent;
+gsCtx.fillRect(gsPlayer.x,gsPlayer.y,GS_PLAYER_SIZE,GS_PLAYER_SIZE);
+gsCtx.fillStyle="#fff";
+gsCtx.fillRect(gsPlayer.x+6,gsPlayer.y+(gsGravDir===1?11:5),10,5);
+}
+
+/* ---------- MAIN ARCADE LOOP ---------- */
+let hubLastFrame=0;
+function arcadeLoop(ts){
+if(!hubLastFrame)hubLastFrame=ts;
+const dt=Math.min(0.05,(ts-hubLastFrame)/1000);
+hubLastFrame=ts;
+
+if(document.getElementById("gameHub").classList.contains("unlocked")){
+if(activeGame==="td"){
+updateTD(dt);
+drawTD();
+}else if(activeGame==="gd"){
+updateGD(dt);
+drawGD();
+}else if(activeGame==="bd"){
+updateBD(dt);
+drawBD();
+}else if(activeGame==="nl"){
+updateNL(dt);
+drawNL();
+}else if(activeGame==="ss"){
+updateSS(dt);
+drawSS();
+}else if(activeGame==="gs"){
+updateGS(dt);
+drawGS();
+}
+}
+requestAnimationFrame(arcadeLoop);
+}
+
+loadSettings();
+loadQuestion();
+updateGSBestUI();
+requestAnimationFrame(arcadeLoop);
+</script>
+</body>
+</html>
