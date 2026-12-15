@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blazedrash</title>
+<style>
+:root{
+--primary:#7655e9;
+--bg:#f7f5ff;
+--card:white;
+--text:#252342;
+--muted:#777;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+font-family:Arial,sans-serif;
+background:var(--bg);
+color:var(--text);
+transition:.3s;
+font-size:16px;
+}
+header{
+background:var(--card);
+padding:18px 5%;
+display:flex;
+align-items:center;
+justify-content:space-between;
+position:sticky;
+top:0;
+z-index:10;
+box-shadow:0 3px 15px #0001;
+}
+.logo{font-size:24px;font-weight:bold;color:var(--primary)}
+nav{display:flex;gap:15px;align-items:center}
+nav a{color:var(--text);text-decoration:none;font-size:14px}
+nav a:hover{color:var(--primary)}
+button{
+border:0;
+border-radius:11px;
+padding:12px 17px;
+background:var(--primary);
+color:white;
+font-weight:bold;
+cursor:pointer;
+}
+button:hover:not(:disabled){filter:brightness(.92)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.secondary-btn{background:#eeeaff;color:#292442}
+button.ghost-btn{background:#888;color:white}
+button.warn-btn{background:#e84d65;color:white}
+.settings-btn{font-size:19px}
+.hero{
+padding:80px 8%;
+background:linear-gradient(120deg,#e9e1ff,#ffeaf3);
+display:flex;
+align-items:center;
+justify-content:space-between;
+gap:30px;
+}
+.hero h1{font-size:55px;margin-bottom:20px}
+.hero p{color:#666;line-height:1.7;margin-bottom:20px}
+.art{font-size:110px}
+section{padding:65px 8%}
+.heading{text-align:center;margin-bottom:35px}
+.heading h2{font-size:32px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
+.card,.quiz,.course-view,.game-hub-box{
+background:var(--card);
+color:var(--text);
+padding:25px;
+border-radius:18px;
+box-shadow:0 5px 20px #0001;
+}
+.card .emoji{font-size:40px;margin-bottom:15px}
+.card h3{margin-bottom:10px}
+.card p{color:var(--muted);line-height:1.6;margin-bottom:15px}
+.card button{width:100%}
+.course-view{
+max-width:760px;
+margin:30px auto 0;
+display:none;
+}
+.course-view.open{display:block}
+.course-view-header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:15px;
+margin-bottom:15px;
+}
+.course-view-title{display:flex;align-items:center;gap:12px}
+.course-view-title span{font-size:36px}
+.course-view p{color:var(--muted);line-height:1.7;margin-bottom:15px}
+.course-tabs{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px}
+.lesson-tab{background:#eeeaff;color:#292442}
+.lesson-tab.active{background:var(--primary);color:white}
+.lesson-tab.done{outline:2px solid #26a879}
+.lesson-box{
+background:var(--bg);
+padding:22px;
+border-radius:14px;
+margin-bottom:20px;
+}
+.lesson-box h4{margin-bottom:14px;font-size:20px}
+.lesson-content p{color:var(--text);line-height:1.75;margin-bottom:14px}
+.lesson-quiz{
+margin-top:20px;
+padding-top:18px;
+border-top:2px solid #0001;
+}
+.lesson-quiz h5{font-size:16px;margin-bottom:12px}
+.lesson-quiz-answers{display:grid;gap:10px;margin-bottom:12px}
+.lesson-quiz-feedback{font-weight:bold;min-height:22px;margin-bottom:12px}
+#nextLessonBtn{display:none}
+.close-course-btn{background:#eee;color:#333}
+.quiz{max-width:700px;margin:auto}
+.answers{display:grid;gap:12px;margin:20px 0}
+.answer{background:#eeeaff;color:#292442;text-align:left}
+.correct{background:#baf0ce!important;color:#183a24!important}
+.wrong{background:#ffcdd8!important;color:#541524!important}
+#next{display:none}
+#feedback{margin:15px 0}
+.resources{background:#eeeaff}
+.daily{
+background:var(--primary);
+color:white;
+text-align:center;
+padding:40px;
+border-radius:20px;
+}
+.daily p{margin:20px}
+.daily button{background:white;color:var(--primary)}
+
+/* GAME HUB (UNLOCKED BY SECRET CODE) */
+#gameHub{display:none;background:#eeeaff}
+#gameHub.unlocked{display:block}
+.game-hub-box{
+max-width:940px;
+margin:auto;
+text-align:center;
+padding:35px 25px;
+}
+.game-hub-header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+flex-wrap:wrap;
+gap:12px;
+margin-bottom:22px;
+text-align:left;
+}
+.game-switcher{display:flex;gap:10px;flex-wrap:wrap}
+.game-tab.active{background:var(--primary);color:white}
+.game-stage{display:none;text-align:left}
+.game-stage.active{display:block}
+.game-hud{
+display:flex;
+flex-wrap:wrap;
+justify-content:space-between;
+align-items:center;
+gap:10px;
+background:var(--bg);
+padding:14px 18px;
+border-radius:14px;
+margin-bottom:14px;
+font-size:14px;
+font-weight:bold;
+}
+.td-toolbar{
+display:flex;
+flex-wrap:wrap;
+gap:10px;
+margin-bottom:14px;
+align-items:center;
+}
+.tower-btn{
+display:flex;
+align-items:center;
+gap:8px;
+padding:10px 14px;
+font-size:13px;
+background:#eeeaff;
+color:#292442;
+border:2px solid transparent;
+}
+.tower-btn.selected{
+border-color:var(--primary);
+background:var(--primary);
+color:white;
+}
+.tower-btn.sell-mode.selected{
+border-color:#e84d65;
+background:#e84d65;
+color:white;
+}
+.game-canvas{
+width:100%;
+max-width:880px;
+display:block;
+margin:0 auto;
+border-radius:14px;
+background:#16142b;
+border:2px solid #0002;
+touch-action:none;
+}
+.game-help{
+margin-top:12px;
+font-size:13px;
+color:var(--muted);
+line-height:1.6;
+}
+.game-hub-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:20px}
+
+footer{background:#252342;color:white;text-align:center;padding:35px}
+footer p{margin-top:10px}
+
+/* SETTINGS PANEL */
+.settings-panel{
+position:fixed;
+right:-360px;
+top:0;
+height:100%;
+width:330px;
+max-width:90%;
+background:var(--card);
+color:var(--text);
+z-index:100;
+padding:25px;
+box-shadow:-5px 0 25px #0002;
+transition:right .3s;
+overflow-y:auto;
+}
+.settings-panel.open{right:0}
+.settings-header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:30px;
+}
+.settings-header h2{font-size:23px}
+.close-btn{background:#eee;color:#333}
+.setting{
+padding:17px 0;
+border-bottom:1px solid #ddd;
+}
+.setting h3{font-size:15px;margin-bottom:12px}
+.setting p{font-size:12px;color:var(--muted);margin-bottom:10px}
+.setting select,.setting input{
+width:100%;
+padding:11px;
+border-radius:9px;
+border:1px solid #ccc;
+background:var(--card);
+color:var(--text);
+}
+.toggle{
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+.toggle input{width:20px;height:20px;accent-color:var(--primary)}
+.colors{display:flex;gap:12px}
+.color{
+width:35px;height:35px;border-radius:50%;
+border:3px solid transparent;
+cursor:pointer;
+}
+.color.selected{outline:3px solid var(--text)}
+.secret-lock{
+display:none;
+margin-top:18px;
+padding:16px;
+border-radius:12px;
+background:var(--bg);
+border:1px solid #ccc;
+}
+.secret-lock.open{display:block}
+.secret-lock h3{font-size:15px;margin-bottom:8px}
+.secret-lock p{font-size:12px;color:var(--muted);margin-bottom:10px}
+.secret-lock input{
+width:100%;
+padding:10px;
+border-radius:9px;
+border:1px solid #ccc;
+background:var(--card);
+color:var(--text);
+margin-bottom:10px;
+}
+.secret-lock button{width:100%}
+#secretStatus{font-size:12px;margin-top:8px;min-height:16px}
+.reset{background:#e84d65;width:100%;margin-top:22px}
+#overlay{
+display:none;
+position:fixed;
+inset:0;
+background:#0005;
+z-index:90;
+}
+#overlay.show{display:block}
+body.no-animations *,body.no-animations *:before,body.no-animations *:after{
+transition:none!important;
+animation:none!important;
+scroll-behavior:auto!important;
+}
+body.dark{
+--bg:#171729;
+--card:#25253c;
+--text:#f5f3ff;
+--muted:#c0bdd0;
+}
+body.dark .hero{
+background:linear-gradient(120deg,#292044,#40263e);
+}
+body.dark .hero p{color:#ddd}
+body.dark .resources,body.dark #gameHub{background:#202037}
+body.dark .answer,body.dark .lesson-tab,body.dark .tower-btn,body.dark button.secondary-btn{background:#393454;color:white}
+body.dark .lesson-tab.active,body.dark .tower-btn.selected,body.dark .game-tab.active{background:var(--primary);color:white}
